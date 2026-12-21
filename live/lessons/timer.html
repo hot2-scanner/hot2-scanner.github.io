@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Lesson 5: The HOT 2 Timer - HOT 2 Lessons</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>:root{--bg:#0b0f15;--panel:#121923;--line:#223042;--txt:#e7edf5;--dim:#8a97a8;--hot:#ff3df0;--yel:#ffd34d;--grn:#3fd07a;--red:#ff5c5c}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}body{padding-bottom:40px}a{color:#7cc4f5}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,15,21,.95);z-index:5}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:10px;flex-wrap:wrap}.logo{font-weight:800;font-size:19px;text-decoration:none;color:var(--txt)}.logo b{color:var(--hot)}
+.nav a.l{color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;margin-left:14px}.nav a.on{color:var(--txt)}
+h1{font-size:clamp(28px,4.5vw,42px);margin:32px 0 6px}h1 b{color:var(--hot)}.lead{color:var(--dim);font-size:17px;margin:0 0 22px;max-width:760px}
+h2{font-size:23px;margin:40px 0 8px;padding-top:10px;border-top:1px solid var(--line)}.sub{color:var(--dim);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;display:block;text-decoration:none;color:var(--txt)}
+.card h3{margin:0 0 4px;font-size:18px}.card p{margin:0;color:#c9d1d9;font-size:15px}.card .tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 10px;margin-right:8px;background:var(--hot);color:#fff}
+.card.soon{opacity:.55}.card.soon .tag{background:#2a3546;color:var(--dim)}
+video{width:100%;border-radius:12px;border:1px solid var(--line);background:#000;display:block}.vbox{position:relative}
+.gate{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--hot);border-radius:10px;padding:14px 16px;color:#c9d1d9}
+table{width:100%;border-collapse:collapse}td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td:first-child{width:64px}.sw{display:inline-block;width:46px;border-top:5px solid}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}.steps li{counter-increment:s;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 54px;margin-bottom:8px;position:relative;color:#c9d1d9}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:11px;width:28px;height:28px;border-radius:50%;background:#1d2a3a;color:var(--txt);font-weight:800;display:flex;align-items:center;justify-content:center}.steps b{color:var(--txt)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.two{grid-template-columns:1fr}}figure{margin:0 0 8px}figure img{width:100%;border:1px solid var(--line);border-radius:10px;display:block}figcaption{color:var(--dim);font-size:14px;margin-top:6px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--yel);border-radius:10px;padding:12px 14px;color:#c9d1d9;font-size:14.5px}
+.btn{background:var(--hot);color:#fff;border:0;border-radius:8px;font-weight:800;padding:9px 18px;cursor:pointer;font-size:15px}.btn.g{background:#1d2a3a}.ok{margin-left:10px;color:var(--grn);font-weight:700}
+.lk{font:700 15px Consolas,monospace;background:#05080c;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-right:10px;display:inline-block;word-break:break-all}
+pre{background:#05080c;border:1px solid var(--line);border-radius:10px;padding:14px;max-height:300px;overflow:auto;font-size:12.5px;line-height:1.45;color:#c9d1d9}
+.y{color:var(--yel)}.r{color:var(--red)}#riskbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(11,15,21,.94);border-top:1px solid var(--line);color:var(--dim);font-size:12px;text-align:center;padding:5px 10px}
+@media(max-width:640px){header{position:static}.nav a.l{margin-left:10px}}figure img{cursor:zoom-in}#lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:60;padding:10px;overflow:auto;touch-action:pinch-zoom}#lb img{max-width:100%;max-height:calc(100% - 70px);width:auto;height:auto;border-radius:6px}#lb .cap{color:#c9d1d9;font-size:14px;margin-top:10px;text-align:center;max-width:900px}#lb .x{position:fixed;top:10px;right:14px;background:#1d2a3a;color:#fff;border:0;border-radius:999px;font:700 15px Inter,Arial;padding:8px 14px;cursor:pointer}#lb a{color:#7cc4f5;font-size:13px;margin-top:6px}.wm{position:absolute;left:8%;top:10%;pointer-events:none;color:rgba(255,255,255,.30);font:700 15px Inter,Arial;text-shadow:0 0 3px #000;z-index:3;transition:left 2s,top 2s;white-space:nowrap}.fsb{position:absolute;top:8px;right:8px;z-index:4;background:rgba(0,0,0,.55);color:#fff;border:1px solid #444;border-radius:6px;font:600 13px Inter,Arial;padding:4px 9px;cursor:pointer}.vbox:fullscreen{display:flex;align-items:center;justify-content:center;background:#000}.vbox:fullscreen video{max-height:100%;border:0;border-radius:0}#wmtag{position:fixed;left:8px;bottom:30px;z-index:39;color:rgba(255,255,255,.22);font:600 12px Inter,Arial;pointer-events:none}.hint{color:var(--dim);font-size:13px;margin:-6px 0 12px}.prev{background:#3a2a06;color:#ffb347;text-align:center;font-weight:700;font-size:13px;padding:6px 10px}</style></head><body><header><div class="wrap nav"><a class="logo" href="/">HOT 2 <b>SCANNER</b></a><div><a class="l" href="/live/">Live scanner</a><a class="l" href="/live/runners.html">Recent Runners</a><a class="l" href="/live/toolkit.html">Toolkit</a><a class="l on" href="/live/lessons.html">Lessons</a></div></div></header><main class="wrap"><p style="margin:18px 0 0"><a href="../lessons.html">&larr; All lessons</a></p>
+<h1>Lesson 5: The <b>HOT 2 Timer</b></h1><p class="lead">Know where you are in the candle. A small bar that sits on top of your charts and counts down to the close of the 1-minute and 5-minute candles, with a voice, so you don't miss the close because you looked away. Free for members, for Windows.</p>
+<div class="vbox"><video id="vid" controls playsinline preload="metadata" controlslist="nodownload nofullscreen noremoteplayback" disablepictureinpicture oncontextmenu="return false" poster="img/timer_poster.jpg"></video><button class="fsb" type="button" onclick="hot2Full(this)">&#x26F6; Full screen</button><div class="wm"></div></div><p class="sub" id="vmsg" style="margin-top:8px"></p>
+<figure style="margin-top:18px"><img src="img/timer_states.png" alt="The HOT 2 Timer: normal, 30 seconds left (amber), and the last 15 seconds (red, CLOSING)"><figcaption>Top: normal. Middle: 28 seconds left, the 1 MIN and 5 MIN boxes turn amber. Bottom: closing time, it flashes red and says CLOSING (the last 15 seconds of the 1-minute, the last 20 of the 5-minute).</figcaption></figure>
+<h2>Why a candle timer helps</h2><ol class="steps">
+<li><b>You know how much of the candle is left.</b> A candle that's still forming can look very different when it closes.</li>
+<li><b>The 1-minute and the 5-minute line up.</b> "4 of 5" shows which minute of the 5-minute candle you're in, so you know when both close together.</li>
+<li><b>Fewer "I looked away and missed it" moments.</b> The color and the voice do the watching for you.</li>
+<li><b>Less clock-staring, more chart-reading.</b></li>
+<li><b>The market's time.</b> It shows the time in New York, so you always know where you are in the day.</li>
+<li><b>Works any time, day or night.</b> It's just a timer, so it keeps counting whenever you trade.</li>
+<li><b>Patience.</b> It's easier to wait for a candle to close when you can hear it coming.</li></ol>
+<h2>What it shows</h2><table>
+<tr><td><b>HOT 2</b></td><td>The HOT 2 Scanner logo.</td></tr>
+<tr><td><b class="y">Time</b></td><td>The time in New York (the market's time).</td></tr>
+<tr><td><b>1 MIN</b></td><td>Time left in the 1-minute candle.</td></tr>
+<tr><td><b>5 MIN</b></td><td>Time left in the 5-minute candle, and which minute of it you're in ("4 of 5"). You can also add 2, 3 and 15-minute candles.</td></tr></table>
+<p class="sub" style="margin-top:12px"><b>The voice</b> (the same voice as these lessons): "Thirty seconds. One minute candle closing." "Fifteen seconds." (or "Fifteen seconds. Both candles closing.") "One minute to the five minute close." "Twenty seconds. Five minute candle closing." Then "Ten." and a countdown from five to one. You can switch to countdown only, or turn the voice off any time (right-click, or Ctrl + Alt + M).</p>
+<p class="sub"><b>Right on time:</b> it checks internet time, so the countdown matches the exchange clock even if your computer's clock is a little off.</p>
+<h2>Download it</h2><div class="gate" id="getbox">Checking your membership...</div>
+<div id="getit" style="display:none"><p><button class="btn" id="dl" type="button">Download HOT 2 Timer (Windows, 12 MB)</button> <span class="ok" id="dlok"></span></p></div>
+<ol class="steps" style="margin-top:14px">
+<li><b>Click Download.</b> If your browser asks, choose <b>Keep</b> (Chrome and Edge can warn about a new .exe file). Then open <b>HOT2 Timer.exe</b>. Nothing to install.</li>
+<li><b>Windows shows a blue box</b>, "Windows protected your PC". That's normal for a new app. Click <b>More info</b>, then <b>Run anyway</b>.</li>
+<li><b>The timer appears at the top of each of your screens.</b> Drag it anywhere. It remembers where you put it.</li>
+<li><b>Want it every morning?</b> Press Windows + R, type <b>shell:startup</b>, press Enter, and put a shortcut to the timer in that folder.</li></ol>
+<p class="sub" style="font-size:14px">If Windows says <b>Smart App Control</b> blocked it, there's no "Run anyway" button. Write to support@hot2scanner.com and we'll help. Windows 10 and 11 only. Mac isn't available yet.</p>
+<h2>Using it</h2><ol class="steps">
+<li><b>Right-click the timer</b> for the menu: candles to show, voice, see-through, show the time, add another timer, close this timer, reset position, quit.</li>
+<li><b>More than one screen?</b> You get one timer on each screen. <b>Add another timer</b> puts an extra one anywhere, even two on one screen.</li>
+<li><b>Ctrl + Alt + M</b> turns the voice on or off from anywhere.</li>
+<li><b>See-through</b> lets you see your chart behind it.</li></ol>
+<div class="note"><b>Good to know.</b> The timer only reads the clock. It doesn't connect to your broker, your charts or the scanner, and it doesn't send anything about you. The only thing it does online is check internet time. Your settings are saved in %APPDATA%\HOT2 Timer. To remove it, right-click &rarr; Quit, delete the file, the %APPDATA%\HOT2 Timer folder, and the startup shortcut if you made one. For your own use only, please don't share the file.</div>
+<p class="note" style="margin-top:26px"><b>A time reminder only.</b> Not financial advice, and not a signal to buy or sell. Trading is risky and you can lose money.</p></main><div id="riskbar">Trading is risky and you can lose money. Not financial advice. For information and education only.</div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+async function hot2Member(){for(const st of [window.localStorage,window.sessionStorage]){try{const c=window.supabase.createClient("https://bbfjmqvklilpqkxwlzib.supabase.co","sb_publishable_b1GOHTUJgD6xgfVYT0nSeQ_0tySTlos",{auth:{persistSession:true,storage:st}});
+ const {data}=await c.auth.getSession();if(data&&data.session)return c}catch(e){}}return null}
+async function hot2Video(sb,L){if(L&&L.path){const r=await sb.storage.from('lessons').createSignedUrl(L.path,10800);if(r&&r.data&&r.data.signedUrl)return r.data.signedUrl}return ''}
+function hot2Mark(email){if(!email)return;const t=email+'  '+new Date().toISOString().slice(0,10);document.querySelectorAll('.wm').forEach(w=>{w.textContent=t;const mv=()=>{w.style.left=(4+Math.random()*58)+'%';w.style.top=(6+Math.random()*74)+'%'};mv();setInterval(mv,6000)});
+ let g=document.getElementById('wmtag');if(!g){g=document.createElement('div');g.id='wmtag';document.body.appendChild(g)}g.textContent='Licensed to '+email+'. Do not record or share.'}
+async function hot2Who(sb){try{const {data}=await sb.auth.getSession();return data.session.user.email}catch(e){return ''}}
+function hot2Full(b){const v=b.parentElement;if(document.fullscreenElement)document.exitFullscreen();else if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitRequestFullscreen)v.webkitRequestFullscreen()}
+document.addEventListener('contextmenu',e=>{if(e.target.tagName==='VIDEO')e.preventDefault()});</script><script>
+(async()=>{const sb=await hot2Member(),G=document.getElementById('getbox');
+ const M=document.getElementById('vmsg');
+ if(!sb){M.innerHTML='This lesson is for members. <a href="/live/">Sign in on the live scanner</a> first, then come back.';G.innerHTML='The download is for members. <a href="/live/">Sign in on the live scanner</a> first, then come back. Not a member? <a href="/#pricing">Join here</a>.';return}
+ const {data,error}=await sb.from('board').select('data').eq('id',5).maybeSingle(); const T=data&&data.data&&data.data.timer;
+ if(error||!T){G.textContent='This is for active members. If you just joined, give it a few minutes. Questions: support@hot2scanner.com';return}
+ G.style.display='none';document.getElementById('getit').style.display='block';hot2Mark(await hot2Who(sb));
+ if(T.video_path){const V=document.getElementById('vid');V.src=await hot2Video(sb,{path:T.video_path});V.onerror=()=>{M.textContent='The video could not load. Refresh the page, or write to support@hot2scanner.com.'}}
+ document.getElementById('dl').onclick=async()=>{const o=document.getElementById('dlok');o.textContent='Getting your download...';
+  const r=await sb.storage.from('lessons').createSignedUrl(T.path,600,{download:'HOT2 Timer.exe'});
+  if(r&&r.data&&r.data.signedUrl){location.href=r.data.signedUrl;o.textContent='Downloading. Look at the bottom or top of your browser.'}else{o.textContent='Could not start the download. Refresh and try again, or write to support@hot2scanner.com.'}};})();</script><script src="/hit.js" defer></script>
+</body></html>
