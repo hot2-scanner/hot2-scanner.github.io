@@ -1,0 +1,743 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>HOT 2 strip</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#262b35;--fg:#e6e9ef;--dim:#8a93a3;
+--up:#2ecc71;--dn:#ff5c5c;--near:#1a2533;--acc:#7cc4f5;--hot:#ff9f43}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:14px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:14px}
+h1{font-size:17px;margin:0 0 2px}
+h2{font-size:14px;margin:22px 0 6px;letter-spacing:.4px}
+.sub{color:var(--dim);font-size:12px;margin-bottom:10px}
+.info{color:var(--dim);font-size:12px;margin:0 0 8px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:1040px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);color:var(--dim);font-weight:600;font-size:12px}
+td.l,th.l{text-align:left}
+tr.brk td{background:#2a1f10}
+tr.wake td{background:#102a1f}
+.sym{font-weight:700;font-size:15px}
+.up{color:var(--up)}.dn{color:var(--dn)}.dim{color:var(--dim)}.yl{color:var(--acc)}.ht{color:var(--hot)}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700}
+.pn{background:#4a2a05;color:var(--hot)}
+.pi{background:#13283a;color:var(--acc)}
+.pu{background:#123524;color:var(--up)}
+.pm{background:#2b3240;color:var(--dim)}
+button{background:#2b3240;color:var(--fg);border:1px solid var(--line);padding:4px 9px;
+border-radius:6px;cursor:pointer;font-size:12px}button:hover{background:#353d4d}
+/* the alert log, same amber look as the board */
+.alertbox{border:1px solid var(--line);border-radius:8px;background:#12141a;padding:10px 12px;
+font-size:13px;line-height:1.6}
+.alertbox .at{color:var(--hot);font-weight:700;margin-right:8px}
+.alertbox .tx{color:#f5c542}
+/* the enriched alert row, 2026-10-19. His asks: flash a fresh face with volume, show the
+   tier, show how many times it has been on the board, 1m/5m/15m dots off the FORMING candle,
+   a WHITE triangle on the Pattern A red candle and a GREEN triangle when a coil is live. */
+.arow{border:1px solid var(--line);border-radius:7px;background:#15181f;padding:6px 8px 5px;
+ margin-bottom:4px;white-space:normal}
+.arow.pinned{border-left:3px solid var(--hot)}
+/* STAYS HIGHLIGHTED until the name alerts a second time -- his call 2026-10-19,
+   "i dont need to pulse but stay highlighed". No animation: a steady amber row. */
+.arow.flash{background:#3a2a06;border-color:var(--hot)}
+/* BIG FLASH, his call 2026-11-11: FIRST alert of the day + rank 1-5 + 100k+ shares in the
+   1-min candle at the alert. On 11-11 that was 6 of 6 runners (AUUD UCL SMTK CENN GIPR MTEK).
+   Latched for the day once it fires. Watch for the dip, do not chase the flash. */
+.arow.big100{background:#4a0d3a;border:2px solid #ff3df0;box-shadow:0 0 14px #ff3df0}
+.abig{color:#fff;background:#ff3df0;font-weight:800;font-size:11px;padding:1px 6px;border-radius:4px;display:none}
+.arow.big100 .abig{display:inline}
+/* 11-16 HIS RULES: PURPLE = a 100k 1-min candle RIGHT NOW (first breakout, or again later) - off when it cools.
+   GOLD = the ONE alerted stock with the biggest 1-min candle right now (100k+). Gold wins over purple. */
+.arow.goldrow{background:#3d3100;border:2px solid #ffd000;box-shadow:0 0 18px #ffd000}
+.agold{color:#111;background:#ffd000;font-weight:800;font-size:11px;padding:1px 6px;border-radius:4px;display:none}
+.arow.goldrow .agold{display:inline}
+/* 11-17 his ask: FIRST appearance on HOT 2 (x1) AND 100k+ in the 1-min candle right now = BLINKING GOLD.
+   Wins over purple and over the steady gold "most volume" row. Off when the 100k cools or the name alerts again (x2). */
+@keyframes g1blink{0%,100%{background:#5a4300;box-shadow:0 0 22px #ffd000}50%{background:#2a2000;box-shadow:0 0 4px #ffd000}}
+.arow.first1gold{border:3px solid #ffd000!important;animation:g1blink 1s ease-in-out infinite}
+.afirst{color:#111;background:#ffd000;font-weight:800;font-size:11px;padding:1px 6px;border-radius:4px;display:none}
+.arow.first1gold .afirst{display:inline}.arow.first1gold .abig{display:none}
+/* 11-17 his ask: from 9:30, EVERY break above TODAY'S premarket high with 100k+ = the same blinking gold. Re-arms when it
+   drops back under the PM high (0.5% under), so a failed break + retest that goes again lights gold again. */
+.arow.pmhgold{border:3px solid #ffd000!important;animation:g1blink 1s ease-in-out infinite}
+.apmh{color:#111;background:#ffd000;font-weight:800;font-size:11px;padding:1px 6px;border-radius:4px;display:none}
+/* 11-17 his ask: STEADY reminder (no blink) while a stock holds ABOVE today's premarket high, 9:30-4:00 */
+.arow.pmhabove{border-left:6px solid #ffd000!important}
+tr.pmhabove td:first-child{border-left:5px solid #ffd000!important}
+.pmA{background:#3d3100;color:#ffd000;border:1px solid #ffd000;font-weight:800;font-size:11px;padding:0 6px;border-radius:4px;white-space:nowrap}
+.pmU{background:#262b35;color:#c9d1d9;font-weight:700;font-size:11px;padding:0 6px;border-radius:4px;white-space:nowrap}
+.pmT{color:#ffd000;font-weight:800;font-size:11px;margin-left:4px}
+.apmhx:empty{display:none}
+.arow.pmhgold .apmh{display:inline}.arow.pmhgold .abig{display:none}.arow.pmhgold .afirst{display:none}
+.alast{font-size:11px;color:#9aa4b2;border:1px dashed #555;border-radius:4px;padding:0 6px}
+.alast:empty{display:none}
+tr.ptr td{box-shadow:inset 0 0 0 9999px rgba(255,61,240,.16)} tr.ptr td:first-child{border-left:3px solid #ff3df0}
+tr.goldtr td{box-shadow:inset 0 0 0 9999px rgba(255,208,0,.22)!important} tr.goldtr td:first-child{border-left:4px solid #ffd000}
+.aline{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.awhy{color:#f5c542;font-size:11.5px;line-height:1.45;margin-top:2px;white-space:normal}
+.adot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.adot.g{background:var(--up)}.adot.r{background:var(--dn)}.adot.x{background:#39414f}
+.arght{margin-left:auto;white-space:nowrap}
+.awa{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.9)}
+.aco{color:var(--up);text-shadow:0 0 8px rgba(34,224,122,.85)}
+.acnt{color:var(--acc);font-weight:700;font-size:12px}
+.afr{color:var(--hot);font-weight:700;font-size:11px;letter-spacing:.4px}
+.empty{color:var(--dim);padding:6px 2px}
+.err{background:#3a2a10;border:1px solid #6b4d12;color:#f5c542;padding:8px 10px;
+border-radius:6px;margin-bottom:10px;display:none}
+/* 1-min volume, 2026-10-22: one cell / chip per row, and the page-wide leader lit gold */
+.v1{font-weight:700}
+.v1chip{font-weight:700;font-size:12px;padding:0 6px;border:1px solid var(--line);border-radius:6px}
+.vtop{background:#ffd84d!important;color:#111!important;border-radius:4px}
+.vtop .up,.vtop .dn{color:#111!important}
+tr.vtoprow td{box-shadow:inset 0 0 0 9999px rgba(255,216,77,.10)}
+.arow.vtoprow{border-color:#ffd84d}
+.volbar{font-weight:700;color:#ffd84d;font-size:15px;margin:2px 0 8px;min-height:20px}
+/* 100K HERE, his call 2026-11-13 (VNRX 8:46): from the BOX BOOM bot (:8799) -- a 100k+ 1-min candle closing ON TOP of
+   its 1-min box with the 1-min and 5-min boxes together. Red banner + red row for 15 minutes. Alert only. */
+.k100{display:none;background:#5a0b0b;border:2px solid #ff3030;box-shadow:0 0 14px #ff3030;color:#fff;font-weight:800;
+ font-size:16px;padding:6px 10px;border-radius:7px;margin:2px 0 8px}
+tr.k100row td{box-shadow:inset 0 0 0 9999px rgba(255,48,48,.22)!important}
+.arow.k100row{border:2px solid #ff3030!important;box-shadow:0 0 12px #ff3030}
+/* 11-17 his name for it: CONSOLIDATION PUSH (was "100K HERE") -- a red tag on the red row so it says what it is */
+/* 11-17 his ask: IN THE BOX = closing inside BOTH the 1-min and 5-min consolidation boxes right now (watch it; no bell).
+   Red (the push out of the box) wins over it. */
+.arow.inbox{border:2px dashed #cfd6e0!important;background:#181c24}
+.ainbox{background:#2a2f3a;color:#e6e9ef;border:1px dashed #cfd6e0;font-weight:800;font-size:10.5px;padding:1px 6px;border-radius:4px;white-space:nowrap}
+/* 11-24 OWNER OK ("lets do it"): PRESSING TOP = sitting in its 1-min box, last close in the top 20%, tagged the top 2+ times in
+   6 candles, + higher lows or a 100k candle. Box breaks up within 3 min ~2x as often (study 11-18..23). Heads-up, not a buy. */
+@keyframes ptblink{0%,100%{background:#5a0f18;border-color:#ff3b3b;color:#fff}50%{background:#1e0a0d;border-color:#7a1d24;color:#ff8a8a}}
+.ptop{display:inline-block;border:2px solid #ff3b3b;font-weight:800;font-size:11px;padding:1px 7px;border-radius:4px;white-space:nowrap;margin:0 4px;animation:ptblink 1s ease-in-out infinite}
+tr.inboxtr td{box-shadow:inset 0 0 0 9999px rgba(207,214,224,.08)} tr.inboxtr td:first-child{border-left:3px dashed #cfd6e0}
+.arow.k100row .aline::after,tr.k100row td:nth-child(3)::after{content:'CONSOLIDATION PUSH';background:#ff3030;color:#fff;
+ font-weight:800;font-size:10.5px;padding:1px 6px;border-radius:4px;margin-left:6px;white-space:nowrap}
+
+/* UNDER THE LINES, his OK 2026-11-14: names NOT on HOT 2 yet doing 100k+/min that just broke out of the 1m AND 5m box.
+   Own box, own color (cyan), from box_alert/under_lines/under_lines.py on :8792. It never takes a HOT 2 row's place. */
+.ulbox{border:1px solid #1fb5c9;border-radius:8px;background:#0d1d22;padding:10px 12px;font-size:13px}
+.ulrow{border:1px solid #1f4a52;border-left:4px solid #1fd3ea;border-radius:7px;background:#102a30;padding:6px 8px 5px;margin-bottom:4px}
+.ulrow .sym{color:#5fe8ff}
+.ulat{color:#1fd3ea;font-weight:700;margin-right:6px}
+.lnU{background:#3a1420;color:#ff8fa8;font-weight:700;font-size:11px;padding:1px 6px;border-radius:4px}
+.lnA{background:#123524;color:#2ecc71;font-weight:700;font-size:11px;padding:1px 6px;border-radius:4px}
+</style><style>
+body{font-variant-numeric:tabular-nums}
+.calmglow{animation:none!important;box-shadow:0 0 12px #ffd00088!important}
+#goldbar.gidle{display:block!important;border:1px dashed #3a4150!important;color:#8a93a3!important;font-size:13px!important;
+  font-weight:400!important;background:#151922!important;animation:none!important}
+#goldbar,#goldbar.gidle{display:none!important}
+.gstar{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:5px;margin:0 4px;background:#3a2a05;color:#d9b85a;white-space:nowrap}
+.gstar.on{background:#ffd000;color:#3a2a05}
+.bxtag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;margin:0 4px;
+  border:1px solid #4a5568;color:#c9d1dd;background:#1b2029;white-space:nowrap}
+.bxtag.both{border:1.5px dashed #e6ecf5;color:#fff;background:transparent}
+.ulrow.calminbox{outline:2px dashed #e6ecf5;outline-offset:-2px}
+td.sym{width:210px;min-width:210px;max-width:210px;white-space:nowrap;vertical-align:middle}
+td.sym .sigline{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;vertical-align:middle;margin-left:8px}
+td.sym .sigline>*{line-height:14px}
+td.sym .pmT,td.sym .rbwrap{display:none}
+td.sym .gstar,td.sym .bxtag,td.sym .puW,td.sym .pmW{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;border-radius:4px;margin:0}
+td.sym .puW{background:#3b0d12;color:#ff8a8a}
+tr.k100row td.sym::after{display:none!important}
+td.sym .puW.live{background:#ff2b2b;color:#2a0507}
+td.sym .pmW{border:1px solid #6b5a10;color:#ffd000}
+</style><script src="https://cdn.jsdelivr.net/npm/morphdom@2.7.4/dist/morphdom-umd.min.js"></script></head><body>
+<h1 style="font-size:22px;letter-spacing:1px">HOT 2 <span style="color:#ff3df0">SCANNER</span></h1>
+<div class="sub" id="hdr">loading...</div>
+<button id="bellbtn" onclick="bellToggle()" style="border:1px solid #ffd000;border-radius:6px;padding:3px 10px;font-weight:800;font-size:12px;cursor:pointer;margin:2px 0 6px;background:#5a4300;color:#fff">&#128276; Gold bell</button>
+<style>
+@keyframes rbring{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(20deg)}20%{transform:rotate(-18deg)}30%{transform:rotate(13deg)}40%{transform:rotate(-10deg)}50%{transform:rotate(6deg)}}
+@keyframes rbflash{0%,100%{background:#3a2a05}50%{background:#6b4d08}}
+@keyframes rbflashr{0%,100%{background:#3b0d12}50%{background:#6e1520}}
+.rbell{display:inline-block;margin:0 3px;font-size:15px;transform-origin:50% 10%}
+.rbell.ringing{animation:rbring 1.4s ease-in-out infinite;font-size:18px}
+.rbtag{display:inline-block;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:800;margin-right:4px}
+.rbtag.gold{background:#ffc83d;color:#3a2a05}.rbtag.push{background:#ff3b3b;color:#2a0507}
+.rbtag.old.gold{background:#3a2a05;color:#ffd666}.rbtag.old.push{background:#3b0d12;color:#ff8a8a}
+.rbtag.under{background:#1fd3ea;color:#04262c}.rbtag.old.under{background:#0d2a30;color:#7fe6f3}
+#ringbar.under{border-color:#1fd3ea;background:#0d2a30}#ringbar.under.live{animation:rbflashb 1.4s infinite}
+@keyframes rbflashb{0%,100%{background:#0d2a30}50%{background:#11505a}}
+#ringbar{display:none;align-items:center;gap:10px;border:2px solid #ffc83d;border-radius:8px;padding:6px 10px;margin:2px 0 4px;cursor:pointer}
+#ringbar.idle{border:1px dashed #3a4150;background:#151922;cursor:default}
+#ringbar.gold{border-color:#ffc83d;background:#3a2a05}#ringbar.push{border-color:#ff3b3b;background:#3b0d12}
+#ringbar.gold.live{animation:rbflash 1.4s infinite}#ringbar.push.live{animation:rbflashr 1.4s infinite}
+#ringbar .rbt{font-size:15px;font-weight:800;color:#fff}#ringbar .rbw{font-size:12px;color:#e6d6a8}
+#ringlist{font-size:11px;color:#8a93a3;margin:0 0 6px}
+#ringalso{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0 2px 18px;padding:4px 10px;border-left:2px solid #3a4150}
+#ringalso .lbl{font-size:11px;color:#8a93a3}
+.achip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;cursor:pointer;border:1px solid}
+.achip.push{background:#3b0d12;border-color:#ff3b3b;color:#ff8a8a}.achip.under{background:#0d2a30;border-color:#1fd3ea;color:#7fe6f3}
+.rbflashrow{outline:3px solid #fff!important}
+</style>
+<div id="ringbar" onclick="ringJump()"></div><div id="ringalso"></div><div id="ringlist"></div>
+<div class="volbar" id="volnote"></div>
+<div class="k100" id="k100"></div>
+<div id="goldbar" style="display:none;border:3px solid #ffd000;color:#fff;font-weight:800;font-size:16px;padding:6px 10px;border-radius:7px;margin:2px 0 8px;animation:g1blink 1s ease-in-out infinite"></div>
+<div class="err" id="err"></div>
+
+<h2 class="ht">&#9889; BREAKING NOW <span class="dim" id="h2sub"></span></h2>
+<div class="wrap"><table id="t_brk"><thead><tr>
+<th class="l">#</th><th class="l">float</th><th class="l">ticker</th><th class="l">what</th><th>1-min vol</th><th>last</th><th>day</th>
+<th>vs break</th><th>vol</th><th>% float</th><th>shares</th><th class="l">why</th>
+<th></th></tr></thead><tbody></tbody></table></div>
+
+<h2 style="color:#f5c542">&#128276; HOT 2 ALERTS <span class="dim" id="alsub"></span></h2>
+<div class="alertbox" id="alerts"><div class="empty">loading...</div></div>
+
+<h2 style="color:#1fd3ea">&#128309; UNDER THE LINES <span class="dim">momentum BEFORE it reaches YHOD: 100k/min + up 10%, still UNDER YHOD (yesterday's high incl. pre + after hours) &middot; from 9:30 also FRESH = 1st 100k green candle under PMHOD (today's premarket high) &middot; top 5 by volume (new FRESH pinned 3 min) &middot; look only &middot; <span id="ulsub"></span></span></h2>
+<div class="ulbox" id="under"><div class="empty">loading...</div></div>
+
+<h2 class="yl">&#128293; HOT NOW <span class="dim" id="hnsub"></span></h2>
+<div class="wrap"><table id="t_hot"><thead><tr>
+<th class="l">#</th><th class="l">float</th><th class="l">ticker</th><th class="l">status</th><th>1-min vol</th><th>price</th>
+<th>day %</th><th>5-min %</th><th>5-min $</th><th>vol pace</th><th>day volume</th>
+<th>leg began</th><th>from HOD</th><th>vs YHOD</th><th></th>
+</tr></thead><tbody></tbody></table></div>
+
+
+<script>
+let DATA=null, LAST_AT=null;
+const _resp=o=>new Response(JSON.stringify(o===undefined||o===null?{}:o),{status:o?200:503,headers:{'Content-Type':'application/json'}});
+const _realFetch=window.fetch.bind(window);
+window.fetch=async function(u,o){const s=(typeof u==='string')?u:(u&&u.url)||String(u);
+  // only the ONE SCREEN feed calls (relative /api /vol1m, or 127.0.0.1) come from DATA; everything else (login, database) is real
+  if(/^https?:/i.test(s)&&s.indexOf('127.0.0.1')<0) return _realFetch(u,o);
+  u=s;
+  if(!DATA) return _resp(null);
+  if(u.indexOf('/api/hot2_alerts')>=0) return _resp(DATA.alerts||{alerts:[]});
+  if(u.indexOf(':8783/api/rows')>=0) return DATA.rows?_resp(DATA.rows):new Response('{}',{status:503});
+  if(u.indexOf('/api/hot2')>=0) return _resp(DATA.hot2);
+  if(u.indexOf('/api/hot')>=0) return _resp(DATA.hot);
+  if(u.indexOf('/vol1m')>=0) return _resp(DATA.vol||{});
+  if(u.indexOf('/pmh_gold')>=0) return _resp(DATA.gold||{gold:[]});
+  if(u.indexOf('/bells')>=0) return DATA.bells?_resp(DATA.bells):new Response('{}',{status:503});
+  if(u.indexOf(':8799/state')>=0) return _resp(DATA.k100||{flash:[]});
+  if(u.indexOf(':8792/state')>=0) return DATA.under?_resp(DATA.under):new Response('{}',{status:503});
+  if(u.indexOf('/api/add')>=0) return _resp({});
+  return new Response('{}',{status:404});
+};
+</script>
+<script>
+const TOPN=5;
+const $=i=>document.getElementById(i);
+const J=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
+function num(x,d){if(x===null||x===undefined||x==='')return '-';
+  return Number(x).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d})}
+function pct(x,d){if(x===null||x===undefined)return '<span class="dim">-</span>';
+  const v=Number(x);const c=v>0?'up':(v<0?'dn':'dim');
+  return '<span class="'+c+'">'+(v>0?'+':'')+num(v,d===undefined?2:d)+'%</span>'}
+function big(x){if(x===null||x===undefined)return '-';const v=Number(x);
+  if(v>=1e9)return num(v/1e9,1)+'B'; if(v>=1e6)return num(v/1e6,1)+'M';
+  if(v>=1e3)return num(v/1e3,0)+'k'; return num(v,0)}
+function dol(x){if(x===null||x===undefined)return '-';return '$'+big(x)}
+function addBtn(s){return '';return '<button onclick="addSym(\''+s+'\')">+ list</button>'}
+async function addSym(s){try{await fetch('/api/add',{method:'POST',body:s});
+  $('hdr').textContent=s+' added to My list';}catch(e){}}
+function blockPill(b){const t=(b||'').toUpperCase();
+  if(t.indexOf('BREAK')>=0)return '<span class="pill pn">'+t+'</span>';
+  if(t.indexOf('PLAY')>=0)return '<span class="pill pi">'+t+'</span>';
+  return '<span class="pill pm">'+(t||'-')+'</span>'}
+// 1-MIN VOLUME (2026-10-22). VOL holds the last answer from /vol1m so a re-render paints the
+// numbers straight away instead of flashing '-' every 3 seconds.
+let VOL={};
+// BIG FLASH latch (2026-11-11). BIG[sym]=true once a FIRST-of-day, rank 1-5 alert shows 100k+
+// shares in the current 1-min candle within 2 minutes of the alert. Kept for the day.
+const ETDAY=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+let BIG={};try{BIG=JSON.parse(localStorage.getItem('big100_'+ETDAY)||'{}')}catch(e){BIG={}}
+function etMin(){const t=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour12:false}).split(':');
+  return (+t[0])*60+(+t[1])+(+t[2])/60}
+// 11-16: FIRST100 = this stock's first-of-day top-5 alert printed 100k within 2 min (its 1st breakout); COOLED = it went under
+// 100k since; LAST100 = the last candle time it printed 100k+. Saved per day in the browser.
+let FIRST100={},COOLED={},LAST100={},GOLD=null;
+try{FIRST100=JSON.parse(localStorage.getItem('first100_'+ETDAY)||'{}');COOLED=JSON.parse(localStorage.getItem('cooled100_'+ETDAY)||'{}');
+    LAST100=JSON.parse(localStorage.getItem('last100_'+ETDAY)||'{}')}catch(e){}
+function save100(){try{localStorage.setItem('first100_'+ETDAY,JSON.stringify(FIRST100));localStorage.setItem('cooled100_'+ETDAY,JSON.stringify(COOLED));
+    localStorage.setItem('last100_'+ETDAY,JSON.stringify(LAST100))}catch(e){}}
+function vScore(s){const x=VOL[s];if(!x)return 0;return Math.max(x.v||0,x.pv||0)}
+// 11-16 no blinking: a fresh minute starts near 0 shares, so judge on the current candle OR the one before
+function isHot(s){return vScore(s)>=100000}
+function hotLabel(s){return (FIRST100[s]&&!COOLED[s])?'1ST 100K BREAKOUT':(FIRST100[s]?'100K AGAIN':'100K NOW')}
+function lastTag(s){return (!isHot(s)&&LAST100[s])?('last 100k '+LAST100[s]):''}
+// 11-17 PM-HIGH GOLD state per stock: ARM = it is (or was last seen) under today's PM high, so the next break counts.
+// Above + 100k + armed -> gold. Gold stays while above and 100k. Above but cooled -> off and NOT re-armed until it
+// goes back under (price < PM high - 0.5%). Then a new break with 100k lights gold again.
+// 11-17: the gold state now comes from the SERVER (/pmh_gold) for every stock, so a stale tab or a row that scrolled off can't miss it
+let GOLDSET={},PMHMAP={},GLINE='PM HIGH';   // 11-17: after 4:00 PM the line is today's DAY HIGH (9:30-4:00)
+function pmhChip(s){const x=PMHMAP[s];if(!x)return '';const L=x[0],pct=x[2];
+  const lv=(+L).toPrecision(4);
+  return x[3]?'<span class="pmA">ABOVE '+GLINE+' '+lv+' &middot; '+(pct>=0?'+':'')+pct.toFixed(1)+'% &middot; since '+x[3]+'</span>'
+             :'<span class="pmU">UNDER '+GLINE+' '+lv+' &middot; '+pct.toFixed(1)+'%</span>'}
+function applyPmh(){
+  document.querySelectorAll('.apmh').forEach(e=>e.textContent=GLINE+' BREAK + 100K');
+  document.querySelectorAll('.arow[data-s]').forEach(r=>{const s=r.dataset.s,x=PMHMAP[s];
+    r.classList.toggle('pmhabove',!!(x&&x[3]));const c=r.querySelector('.apmhx');if(c)c.innerHTML=pmhChip(s)});
+  document.querySelectorAll('td.v1[data-vsym]').forEach(td=>{const tr=td.closest('tr');if(!tr)return;const s=td.dataset.vsym,x=PMHMAP[s];
+    tr.classList.toggle('pmhabove',!!(x&&x[3]));const sc=tr.querySelector('td.sym');if(!sc)return;
+    let t=sc.querySelector('.pmT');if(x&&x[3]){if(!t){t=document.createElement('span');t.className='pmT';sc.appendChild(t)}t.textContent=GLINE=='DAY HIGH'?'\u25B2HOD':(GLINE=='YHOD'?'\u25B2YHOD':'\u25B2PMH')}else if(t)t.remove()});}
+async function loadGold(){let j;
+  const syms=[...new Set([...document.querySelectorAll('[data-s],[data-vsym]')].map(e=>e.dataset.s||e.dataset.vsym))].filter(Boolean);
+  try{j=await (await fetch('/pmh_gold?syms='+encodeURIComponent(syms.join(',')),{cache:'no-store'})).json()}catch(e){return}
+  GLINE=j.line||'PM HIGH';PMHMAP=j.pmh||{};applyPmh();
+  const g=j.gold||[];GOLDSET={};g.forEach(o=>GOLDSET[o.sym]=o);
+  const b=$('goldbar');
+  if(g.length){b.style.display='block';b.innerHTML=g.map(o=>'&#11088; '+GLINE+' BREAK + 100K: <b>'+o.sym+'</b> '+(+o.px).toPrecision(4)
+     +' &nbsp;broke '+(GLINE=='DAY HIGH'?"today's high (9:30-4:00) ":(GLINE=='YHOD'?"yesterday's high (YHOD) ":'the premarket high '))+(+o.level).toPrecision(4)+' on '+big(o.vol)+' &nbsp;<span style="opacity:.75">since '+o.since+'</span>').join('<br>')}
+  else b.style.display='none';
+  document.querySelectorAll('.arow[data-s]').forEach(r=>r.classList.toggle('pmhgold',!!GOLDSET[r.dataset.s]));
+  bellCheck();}
+// 11-17 his ask: a BELL for the gold (no more desktop pop-ups). Rings once for each NEW gold: a new PM-high / day-high break
+// (sym + its 'since' time, so a re-break after a retest rings again) or a new blinking first-alert-+-100k row.
+// Browsers only allow sound after one click on the page; the button shows when that is still needed. Off/on is remembered.
+let BELL_ON=true,BELL_SEEN=null,_ac=null,BELL_READY=false;   // READY = sound allowed by a click on this page
+BELL_ON=true;   /* 11-26 owner: bells ALWAYS ON for everyone, no off switch */
+function _actx(){if(!_ac){try{_ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return _ac}
+function bellSound(){const ac=_actx();if(!ac)return;if(ac.state==='suspended')ac.resume();
+  [0,0.22,0.44].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=[1568,1319,1568][i];
+    g.gain.setValueAtTime(0.0001,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(0.35,ac.currentTime+d+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d+0.6);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+0.65)})}
+function bellBtn(){const b=$('bellbtn');if(!b)return;const ac=_ac;const needClick=BELL_ON&&(!BELL_READY||!ac||ac.state!=='running');
+  b.textContent=!BELL_ON?'\uD83D\uDD15 Bells OFF':(needClick?'\uD83D\uDD14 Click to allow the bells':'\uD83D\uDD14 Bells ON: gold chime + push sound');
+  b.style.background=!BELL_ON?'#262b35':(needClick?'#5a4300':'#1d4d2b');b.style.color=!BELL_ON?'#8a93a3':'#fff'}
+function bellToggle(){const ac=_actx();if(ac&&ac.state==='suspended')ac.resume().then(bellBtn);
+  if(BELL_ON&&!BELL_READY){BELL_READY=true;bellSound();bellBtn();return}     // first click = allow sound + a test ring, NOT off
+  BELL_READY=true;BELL_ON=true;bellSound();bellBtn()}   /* clicking the button = test ring, never off */
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='bellbtn')return;const ac=_actx();if(!ac)return;
+  BELL_READY=true;if(ac.state==='suspended')ac.resume().then(bellBtn);else bellBtn()},true);
+function bellCheck(){bellBtn()}   // 11-18: what rang now comes from the SERVER (/bells), see loadBells()
+let PMHG={},PMHARM={},PMHLV={};   // PMHLV = HOT 2's own "broke premarket high X" level (exact); else our live-candle high
+function pmhStep(s){const x=VOL[s];const L=PMHLV[s]||(x&&x.pmh);
+  if(etMin()<570||!x||!L||!x.px){PMHG[s]=false;return}
+  if(x.px<L*0.995){PMHARM[s]=true;PMHG[s]=false;return}
+  if(x.px<=L){PMHG[s]=false;return}                          // within 0.5% under the line: no change to the arm
+  if(isHot(s)&&(PMHG[s]||PMHARM[s]!==false)){PMHG[s]=true;PMHARM[s]=false;return}
+  PMHG[s]=false}   // 11-23: a quiet candle above the line keeps it armed (his rule)
+function checkBig(best,bv){
+  const now=etMin(); let ch=false;
+  document.querySelectorAll('.arow').forEach(r=>{
+    const s=r.dataset.s;if(!s)return;
+    const hot=isHot(s), x=VOL[s];
+    const at=(r.dataset.at||'').split(':');
+    const age=at.length>=2?now-((+at[0])*60+(+at[1])+(+(at[2]||0))/60):99;
+    if(hot&&r.dataset.first5==='1'&&!FIRST100[s]&&age>=0&&age<=2){FIRST100[s]=r.dataset.at;ch=true}
+    if(hot){const m=(x&&x.m)||'';if(LAST100[s]!==m){LAST100[s]=m;ch=true}}
+    if(!hot&&FIRST100[s]&&!COOLED[s]){COOLED[s]=true;ch=true}
+    r.classList.toggle('big100',hot);
+    r.classList.toggle('first1gold',hot&&r.dataset.n==='1');
+    r.classList.toggle('pmhgold',!!GOLDSET[s]);
+    r.classList.toggle('goldrow',!!best&&s===best&&bv>=100000);
+    const lb=r.querySelector('.abig');if(lb)lb.textContent=hotLabel(s);
+    const lt=r.querySelector('.alast');if(lt)lt.textContent=lastTag(s);
+  });
+  // the BREAKING NOW / HOT NOW boards too (11-16: AKAN 180k sat on the board unlit)
+  document.querySelectorAll('td.v1[data-vsym]').forEach(td=>{const tr=td.closest('tr');if(!tr)return;const s=td.dataset.vsym;
+    tr.classList.toggle('ptr',isHot(s));tr.classList.toggle('goldtr',!!best&&s===best&&bv>=100000)});
+  if(ch)save100();
+}
+function volHtml(s){const x=VOL[s];
+  if(!x||x.v===null||x.v===undefined)return '<span class="dim">-</span>';
+  if(x.est)return '~'+big(x.v);   // live-quote rate, no finished candle for this name
+  const up=(x.pv===null||x.pv===undefined)||x.v>=x.pv;
+  return big(x.v)+' <span class="'+(up?'up':'dn')+'">'+(up?'&#9650;':'&#9660;')+'</span>'}
+function volTd(s){return '<td class="v1" data-vsym="'+s+'">'+volHtml(s)+'</td>'}
+async function fillVol(){
+  const els=[...document.querySelectorAll('[data-vsym]')];
+  const syms=[...new Set(els.map(e=>e.dataset.vsym))];
+  if(!syms.length){$('volnote').textContent='';return}
+  try{const r=await fetch('/vol1m?syms='+encodeURIComponent(syms.join(',')),{cache:'no-store'});
+    if(r.ok)VOL=await r.json();}catch(e){}
+  let best=null,bv=0;
+  syms.forEach(s=>{const x=VOL[s];if(x&&x.v!==null&&x.v>bv){bv=x.v;best=s}});
+  document.querySelectorAll('.vtoprow').forEach(r=>r.classList.remove('vtoprow'));
+  els.forEach(e=>{const s=e.dataset.vsym,x=VOL[s];
+    e.innerHTML=volHtml(s);
+    e.title=x&&x.v!==null?(x.est?('~'+num(x.v,0)+' shares/minute from the live quotes ('+x.m
+        +') -- no 1-minute candle is recorded for '+s)
+      :(x.m+' candle: '+num(x.v,0)+' shares'+(x.pv!==null&&x.pv!==undefined?'  (minute before: '+num(x.pv,0)+')':'')))
+      :'no current 1-minute volume for '+s+' (not recorded and not in the live quotes)';
+    const top=(s===best&&bv>0);e.classList.toggle('vtop',top);
+    if(top){const r=e.closest('tr')||e.closest('.arow');if(r)r.classList.add('vtoprow')}});
+  // 11-16 sticky gold: same scoring as purple (current or previous minute); switch only when another stock is 20% bigger
+  let gb=null,gv=0;syms.forEach(s=>{const v=vScore(s);if(v>gv){gv=v;gb=s}});
+  if(GOLD&&syms.includes(GOLD)&&vScore(GOLD)>=100000&&gb!==GOLD&&gv<vScore(GOLD)*1.2){gb=GOLD;gv=vScore(GOLD)}
+  GOLD=null;   // 11-16 his call: 'get rid of the gold, I like what it had already for highest volume' (yellow volume cell + MOST VOLUME banner)
+  checkBig(GOLD,gv);
+  $('volnote').innerHTML=best?('&#128266; MOST VOLUME RIGHT NOW: '+best+'  '+(VOL[best].est?'~':'')+num(bv,0)
+    +(VOL[best].est?' shares/min (live quotes)':' shares in the '+VOL[best].m+' candle')):'';
+}
+// FLOAT FIRST, his call 2026-11-06 "since float is important cant you move the float before the name".
+// Same number as before, now left of the ticker and bold: under 20M bright, 20M+ dim.
+function fltTd(f){if(f===null||f===undefined||f==='')return '<td class="l dim">-</td>';
+  return '<td class="l" style="font-weight:700;color:'+(Number(f)<20e6?'#e6e9ef':'#8a93a3')+'">'+big(f)+'</td>'}
+function tierPill(t){const u=(t||'').toUpperCase();
+  if(u.indexOf('WAKING')>=0)return '<span class="pill pu">'+u+'</span>';
+  if(u.indexOf('IN PLAY')>=0)return '<span class="pill pi">'+u+'</span>';
+  if(u.indexOf('MOVING')>=0)return '<span class="pill pn">'+u+'</span>';
+  return '<span class="pill pm">'+(u||'-')+'</span>'}
+
+// 1. BREAKING NOW -------------------------------------------------------------
+async function loadBrk(){
+  const j=await J('/api/hot2');
+  
+  $('h2sub').textContent=' '+(j.breaking||0)+' breaking now, '+(j.matched||0)+' on the board'
+    +' \u00b7 top '+TOPN+' shown'
+    ;
+  const b=$('t_brk').tBodies[0];b.innerHTML='';
+  // TOP 5 ONLY, his call 2026-10-20: "i should only see 5 on my scanner so i dont have to
+  // scroll". The board still tracks everything and the subtitle still reports the real
+  // count -- the TABLE stops at TOPN so all three sections fit without scrolling.
+  const rows=(j.rows||[]).slice(0,TOPN);
+  if(!rows.length){b.innerHTML='<tr><td colspan="13" class="l dim">nothing on the board</td></tr>';return}
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    if((r.block||'').toUpperCase().indexOf('BREAK')>=0)tr.className='brk';
+    // the board writes &middot; into `why`; decode it and keep it as TEXT
+    const why=(r.why||'').replace(/&middot;/g,'\u00b7');
+    tr.innerHTML='<td class="l dim">'+(i+1)+'</td>'
+      +fltTd(r.float)
+      +'<td class="l sym">'+r.sym+'</td>'
+      +'<td class="l">'+blockPill(r.block)+'</td>'
+      +volTd(r.sym)
+      +'<td>'+num(r.last,r.last<1?4:2)+'</td>'
+      +'<td>'+pct(r.day_pct)+'</td>'
+      +'<td>'+pct(r.vs_break_pct)+'</td>'
+      +'<td class="dim">'+(r.sus_x===null||r.sus_x===undefined?'-':num(r.sus_x,1)+'x')+'</td>'
+      +'<td>'+pct(r.turn_pct)+'</td>'
+      +'<td class="dim">'+big(r.sh_since)+'</td>'
+      +'<td class="l dim" id="why'+i+'"></td>'
+      +'<td>'+addBtn(r.sym)+'</td>';
+    {const s_=r.sym;if(isHot(s_))tr.classList.add('ptr');if(GOLD&&s_===GOLD)tr.classList.add('goldtr');if(K100[s_])tr.classList.add('k100row');else if(INBOX[s_])tr.classList.add('inboxtr');}
+    b.appendChild(tr);
+    const c=document.getElementById('why'+i); if(c)c.textContent=why;
+  });
+}
+// 2. THE ALERTS, BELOW THE BOARD ----------------------------------------------
+const PILL={'BREAKING NOW':'pn','IN PLAY':'pi','WAKING UP':'pu','MOVING':'pm'};
+let flashed={};
+async function loadAlerts(){
+  const box=$('alerts');
+  let rows=null;
+  try{
+    const e=await fetch('http://127.0.0.1:8783/api/rows',{cache:'no-store'});
+    if(e.ok){rows=(await e.json()).rows||[];}
+  }catch(err){rows=null;}
+  if(rows&&rows.length){
+    $('alsub').textContent=' newest first \u00b7 '+rows.length+' shown';
+    let h='';
+    rows.forEach(k=>{
+      {const mm=/broke premarket high ([\d.]+)/.exec(k.why||'');if(mm)PMHLV[k.sym]=+mm[1];}
+      const isNew = k.fresh;   // pulses the whole time it is a fresh face
+      let d='';
+      (k.dots||['x','x','x']).forEach(v=>{
+        d+='<span class="adot '+(v==='g'?'g':(v==='r'?'r':'x'))+'"></span>';
+      });
+      h+='<div class="arow'+(k.pinned?' pinned':'')+(isNew?' flash':'')+(isHot(k.sym)?' big100':'')+(GOLD&&k.sym===GOLD?' goldrow':'')+(isHot(k.sym)&&(k.n||1)<=1?' first1gold':'')+(GOLDSET[k.sym]?' pmhgold':'')+(K100[k.sym]?' k100row':(INBOX[k.sym]?' inbox':''))+(PMHMAP[k.sym]&&PMHMAP[k.sym][3]?' pmhabove':'')
+        +'" data-n="'+(k.n||1)+'" data-s="'+k.sym+'" data-first5="'+((k.n||1)<=1&&k.rank&&k.rank<=5?1:0)+'" data-at="'+(k.at||'')+'">'
+        +'<div class="aline">'
+        +'<span class="at">'+(k.at||'')+'</span>'
+        +'<span class="sym yl">'+k.sym+'</span><span class="rbwrap">'+ringHtml(k.sym)+'</span>'
+        +(k.rank?'<span class="dim">#'+k.rank+'</span>':'')
+        +(k.tier?'<span class="pill '+(PILL[k.tier]||'pm')+'">'+k.tier+'</span>':'')
+        +'<span class="acnt">x'+(k.n||1)+'</span>'
+        +(k.fresh?'<span class="afr">FRESH 1st</span>':'')
+        +'<span class="agold">MOST VOLUME NOW</span>'
+        +'<span class="afirst">1ST ALERT + 100K</span>'
+        +'<span class="apmh">PM HIGH BREAK + 100K</span>'
+        +'<span class="apmhx">'+pmhChip(k.sym)+'</span>'
+        +(INBOX[k.sym]&&!K100[k.sym]&&INBOX[k.sym].press?ptTag(INBOX[k.sym].box1_hi,INBOX[k.sym].taps,INBOX[k.sym].box1_lo,INBOX[k.sym].why):'')
+        +(INBOX[k.sym]&&!K100[k.sym]&&!INBOX[k.sym].press?'<span class="ainbox">IN THE BOX '+(+INBOX[k.sym].box1_lo).toPrecision(4)+' – '+(+INBOX[k.sym].box1_hi).toPrecision(4)+' (1m + 5m) since '+INBOX[k.sym].since+'</span>':'')
+        +'<span class="abig">'+hotLabel(k.sym)+'</span>'
+        +'<span class="alast">'+lastTag(k.sym)+'</span>'
+        +'<span class="v1chip" data-vsym="'+k.sym+'">'+volHtml(k.sym)+'</span>'
+        +'<span class="arght">'+d
+        +'<span class="awa">'+(k.arrow?'&nbsp;&#9650;':'&nbsp;&nbsp;')+'</span>'
+        +'<span class="aco">'+(k.coil?'&nbsp;&#9650;':'&nbsp;&nbsp;')+'</span>'
+        +'</span></div>'
+        +'<div class="awhy">'+((k.why||'').replace(/&middot;/g,'\u00b7'))+'</div>'
+        +'</div>';
+    });
+    box.innerHTML=h;
+    return;
+  }
+  // FALLBACK: hot2_rows is not up, so render exactly what this page always did
+  const j=await J('/api/hot2_alerts?since=0');
+  const a=(j.alerts||[]).slice().sort((x,y)=>y.epoch-x.epoch);
+  $('alsub').textContent=' newest first \u00b7 '+a.length+' held \u00b7 plain (rows service down)';
+  if(!a.length){box.innerHTML='<div class="empty">no HOT 2 alerts yet</div>';return}
+  box.innerHTML='';
+  a.slice(0,120).forEach(x=>{
+    const d=document.createElement('div');
+    d.style.whiteSpace='nowrap';d.style.overflow='hidden';d.style.textOverflow='ellipsis';
+    const s=document.createElement('span');s.className='at';s.textContent=x.at||'';
+    const t=document.createElement('span');t.className='tx';
+    t.textContent=(x.text||'').replace(/&middot;/g,'\u00b7');
+    d.appendChild(s);d.appendChild(t);box.appendChild(d);
+  });
+}
+// 3. HOT NOW, WHERE STILL HOLDING USED TO BE ----------------------------------
+async function loadHot(){
+  const j=await J('/api/hot');
+  $('hnsub').textContent=' top '+TOPN+' of '+(j.matched||0);
+  const b=$('t_hot').tBodies[0];b.innerHTML='';
+  const rows=(j.rows||[]).slice(0,TOPN);
+  if(!rows.length){b.innerHTML='<tr><td colspan="15" class="l dim">nothing hot right now</td></tr>';return}
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    if((r.tier||'').toUpperCase().indexOf('WAKING')>=0)tr.className='wake';
+    tr.innerHTML='<td class="l dim">'+(i+1)+'</td>'
+      +fltTd(r.float)
+      +'<td class="l sym">'+r.sym+'</td>'
+      +'<td class="l">'+tierPill(r.tier)+(r.fresh?' <span class="pill pn">NEW</span>':'')+'</td>'
+      +volTd(r.sym)
+      +'<td>'+num(r.last,r.last<1?4:2)+'</td>'
+      +'<td>'+pct(r.day_pct)+'</td>'
+      +'<td>'+pct(r.mom5_pct)+'</td>'
+      +'<td class="dim">'+dol(r.dv5)+'</td>'
+      +'<td class="dim">'+(r.wake_x===null||r.wake_x===undefined?'-':num(r.wake_x,1)+'x')+'</td>'
+      +'<td class="dim">'+big(r.day_vol)+'</td>'
+      +'<td class="dim">'+(r.leg_began||'-')
+        +(r.leg_min_ago!==null&&r.leg_min_ago!==undefined?' <span class="dim">('+num(r.leg_min_ago,0)+'m)</span>':'')+'</td>'
+      +'<td>'+pct(r.from_hod_pct)+'</td>'
+      +'<td>'+pct(r.vs_yhod_pct)+'</td>'
+      +'<td>'+addBtn(r.sym)+'</td>';
+    {const s_=r.sym;if(isHot(s_))tr.classList.add('ptr');if(GOLD&&s_===GOLD)tr.classList.add('goldtr');if(K100[s_])tr.classList.add('k100row');else if(INBOX[s_])tr.classList.add('inboxtr');}
+    b.appendChild(tr);
+  });
+}
+async function all(){
+  try{await Promise.all([loadBrk(),loadAlerts(),loadHot()]);$('err').style.display='none';
+    await fillVol();applyPmh();ringPaint()}
+  catch(e){$('err').style.display='block';
+    $('err').textContent='waiting for live data...'}
+}
+let K100={},INBOX={};
+async function load100k(){
+  let f;try{f=await (await fetch('http://127.0.0.1:8799/state',{cache:'no-store'})).json()}catch(e){INBOX={};return}
+  const now=etMin(),fresh=[];K100={};INBOX=f.inbox||{};
+  (f.flash||[]).forEach(o=>{const t=(o.at||'').split(':');if(t.length<2)return;
+    const age=now-((+t[0])*60+(+t[1])+(+(t[2]||0))/60);if(age>=0&&age<=15){K100[o.sym]=o;fresh.push(o)}});
+  const b=$('k100');
+  // 11-17 his call: the TOP of the screen is for the GOLD only -- 100K HERE just lights the stock's own row red
+  if(false&&fresh.length){b.style.display='block';b.innerHTML=fresh.slice().reverse().map(o=>'&#128308; 100K HERE: '+o.sym+'  '+o.minute
+     +'  '+big(o.vol)+' sh  close '+o.close+' on top of box '+o.box1_lo+'-'+o.box1_hi).join('<br>')}
+  else{b.style.display='none'}
+  const lit=new Set();
+  document.querySelectorAll('tr,.arow').forEach(r=>{const s=r.dataset&&r.dataset.s?r.dataset.s:(r.querySelector&&r.querySelector('td:nth-child(3)')?r.querySelector('td:nth-child(3)').textContent.trim().split(' ')[0]:'');
+    r.classList.toggle('k100row',!!(s&&K100[s]));if(s&&K100[s])lit.add('P|'+s+'|'+K100[s].at)});
+  // 11-17 his ask: the CONSOLIDATION PUSH bell -- two low beeps, once per NEW push, only when its red row is on screen
+  if(PUSH_SEEN===null){PUSH_SEEN=lit;return}
+  // 11-18: the push bell now comes from the SERVER (/bells), see loadBells()
+}
+let PUSH_SEEN=null;
+function pushSound(){const ac=_actx();if(!ac)return;if(ac.state==='suspended')ac.resume();
+  // 11-18 his ask (the old beeps "sound like Atari"): a smooth low PLUCK + soft echo, two notes going UP (C4 -> G4)
+  const t0=ac.currentTime+0.02,dl=ac.createDelay(),fb=ac.createGain(),wet=ac.createGain();
+  dl.delayTime.value=0.18;fb.gain.value=0.35;wet.gain.value=0.5;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(ac.destination);
+  [[262,0],[392,0.14]].forEach(([f,d])=>[ac.destination,dl].forEach((out,k)=>{const o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
+    o.type='triangle';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=1200;
+    g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(k?0.3:0.45,t0+d+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.5);
+    o.connect(lp);lp.connect(g);g.connect(out);o.start(t0+d);o.stop(t0+d+0.55)}))}
+// 11-18 his ask: "a bell on the ticker that's ringing" -- WHO rang, WHY, and WHEN. Bar on top + bell on the ticker's
+// card and board rows: shakes for 2 min, then a still bell with the time. Saved per day in this browser.
+const RING_MS=120000;let RANG=[],BSEEN=null;
+// 11-18: ONE shared bell list from the server, with each alert's own time -> his screen and every member see the same.
+// A sound plays only for a bell that is NEW since this page opened and less than 3 minutes old.
+async function loadBells(){let j;try{j=await (await fetch('/bells',{cache:'no-store'})).json()}catch(e){return}
+  if(!j||!Array.isArray(j.bells))return;
+  RANG=j.bells.map(o=>({sym:o.sym,kind:o.kind,why:o.why,at:o.at,t:o.ep*1000,px:o.px,vol:o.vol,key:o.key}));
+  const keys=new Set(RANG.map(r=>r.key));
+  if(BSEEN===null){BSEEN=keys;ringPaint();return}
+  let g=false,p=false,u=false;RANG.forEach(r=>{if(!BSEEN.has(r.key)){BSEEN.add(r.key);if(Date.now()-r.t<180000){if(r.kind==='push')p=true;else if(r.kind==='under')u=true;else g=true}}});
+  if(BELL_ON){if(g||u)bellSound();else if(p)pushSound()}   // 11-23 his call: blue = same regular bell, just blue
+  ringPaint()}
+function ringLast(s){for(const r of RANG)if(r.sym===s)return r;return null}
+function ringHtml(s){const r=ringLast(s);if(!r)return '';const live=Date.now()-r.t<RING_MS;
+  const col=bellCol(r.kind);
+  return '<span class="rbell'+(live?' ringing':'')+'" style="color:'+col+'">&#128276;</span>'
+    +'<span class="rbtag '+r.kind+(live?'':' old')+'">RANG '+r.at.slice(0,5)+(r.kind==='push'?' PUSH':(r.kind==='under'?' UNDER':''))+'</span>'}
+// 11-23 his ask "a bell and blue, like the gold and the red" (missed SOAR + GMEX running under the line):
+// BLUE bell = 100k/min under YHOD (UNDER THE LINES). Own sound: three quick high taps going down (E6 C6 A5).
+function bellCol(k){return k==='push'?'#ff6b6b':(k==='under'?'#1fd3ea':'#ffc83d')}
+function underSound(){const ac=_actx();if(!ac)return;if(ac.state==='suspended')ac.resume();
+  const t0=ac.currentTime+0.02;[[1319,0],[1047,0.11],[880,0.22]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(0.4,t0+d+0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.35);o.connect(g);g.connect(ac.destination);o.start(t0+d);o.stop(t0+d+0.4)})}
+// 11-23 his call: GOLD takes precedence, all day -- a newer red/blue bell can't knock a gold bell off the top bar
+// for 60 s ("enough not to get knocked off right away"). They still ring and still go in Earlier bells.
+const GOLD_HOLD_MS=60000;
+function topBell(){const n=RANG[0];if(!n||n.kind==='gold')return n;
+  const g=RANG.find(o=>o.kind==='gold');return (g&&Date.now()-g.t<GOLD_HOLD_MS)?g:n}
+function ringPaint(){
+  const b=$('ringbar');if(!b)return;const r=topBell();
+  if(!r){b.className='idle';b.style.display='flex';   // 11-18: always visible, so you can see the bell bar is there
+    b.innerHTML='<span class="rbell" style="font-size:20px;color:#8a93a3">&#128276;</span><div style="flex:1"><div class="rbt" style="color:#c9d1dd;font-size:13px">No bell yet since you opened this page</div>'
+      +'<div class="rbw" style="color:#8a93a3">When one rings, the stock that rang shows here, and its bell shakes on its card</div></div>'}else{const live=Date.now()-r.t<RING_MS;
+    b.className=r.kind+(live?' live':'');b.style.display='flex';
+    b.innerHTML='<span class="rbell'+(live?' ringing':'')+'" style="font-size:24px;color:'+bellCol(r.kind)+'">&#128276;</span>'
+      +'<div style="flex:1"><div class="rbt">'+r.sym+' rang &middot; '+r.at+'</div>'
+      +'<div class="rbw">'+(r.kind==='push'?'Push sound':(r.kind==='under'?'Blue bell':'Gold chime'))+' &middot; '+r.why
+      +(r.vol?' &middot; '+big(r.vol)+' this minute':'')+(r.px?' &middot; $'+(r.px<1?(+r.px).toFixed(4):(+r.px).toFixed(2)):'')+'</div></div>'
+      +'<span class="dim" style="font-size:11px">click = jump to it</span>'}
+  // 11-23 his mock-up OK: gold keeps the big bar; red/blue that rang AFTER it show in a small "Also ringing" strip under it
+  const al=$('ringalso'),also=(r&&r.kind==='gold')?RANG.filter(o=>o!==r&&o.kind!=='gold'&&o.t>r.t&&Date.now()-o.t<RING_MS).slice(0,4):[];
+  if(al){if(!also.length){al.style.display='none';al.innerHTML=''}else{al.style.display='flex';
+    al.innerHTML='<span class="lbl">Also ringing</span>'+also.map(o=>'<span class="achip '+o.kind+'" data-s="'+o.sym+'" onclick="ringJumpSym(this.dataset.s)"><span class="rbell ringing" style="font-size:14px">&#128276;</span>'+o.sym+' '+o.at+' '+(o.kind==='push'?'push':'under')+'</span>').join('')}}
+  const l=$('ringlist');if(l)l.innerHTML=RANG.length>1?'Earlier bells: '+RANG.filter(o=>o!==r&&also.indexOf(o)<0).slice(0,6).map(o=>'<span class="rbtag old '+o.kind+'">&#128276; '+o.sym+' '+o.at.slice(0,5)+(o.kind==='push'?' push':(o.kind==='under'?' under':' gold'))+'</span>').join(''):'';
+  document.querySelectorAll('.arow[data-s] .aline .sym, td.sym').forEach(el=>{
+    const s=el.closest('.arow')?el.closest('.arow').dataset.s:el.textContent.trim().split(/\s/)[0];
+    const isTd=el.tagName==='TD';
+    let sp=isTd?el.querySelector('.rbwrap'):el.parentNode.querySelector(':scope > .rbwrap');
+    const h=ringHtml(s);
+    if(!h){if(sp)sp.remove();return}
+    if(!sp){sp=document.createElement('span');sp.className='rbwrap';if(isTd)el.appendChild(sp);else el.insertAdjacentElement('afterend',sp)}
+    if(sp.innerHTML!==h)sp.innerHTML=h})}
+function ringJump(){const r=topBell();if(!r)return;ringJumpSym(r.sym)}
+function ringJumpSym(sym){
+  const el=document.querySelector('.arow[data-s="'+sym+'"]')||[...document.querySelectorAll('td.sym')].find(t=>t.textContent.trim().startsWith(sym));
+  if(!el)return;const row=el.closest('tr')||el;row.scrollIntoView({behavior:'smooth',block:'center'});
+  row.classList.add('rbflashrow');setTimeout(()=>row.classList.remove('rbflashrow'),2500)}
+// UNDER THE LINES (2026-11-14) -- reads :8792, hides any name already in the HOT 2 rows above
+// 11-24 PRESSING TOP tag (blinks red): box top, how many times it tagged the top, box range, and why it lit
+function ptTag(top,taps,lo,why,small){if(small)return '<span class="ptop">PRESSING TOP</span>';
+  return '<span class="ptop">PRESSING TOP '+(+top).toPrecision(4)+' &middot; '+(taps||2)+' taps'+(lo?' &middot; box '+(+lo).toPrecision(4)+' &ndash; '+(+top).toPrecision(4):'')+(why&&why.indexOf('100k')>=0?' &middot; 100k':'')+'</span>'}
+function lnTag(name,line,px){if(!line)return '<span class="dim">'+name+' ?</span>';
+  return px<line?'<span class="lnU">UNDER '+name+' '+(+line).toPrecision(4)+'</span>':'<span class="lnA">ABOVE '+name+' '+(+line).toPrecision(4)+'</span>'}
+async function loadUnder(){
+  const box=$('under');let f;
+  try{f=await (await fetch('http://127.0.0.1:8792/state',{cache:'no-store'})).json()}
+  catch(e){box.innerHTML='<div class="empty">UNDER THE LINES service is not running (:8792)</div>';$('ulsub').textContent='';return}
+  const rows=f.show||[];   // 11-17 his rule: max 5, only while UNDER YHOD and PMHOD (server drops them once above)
+  $('ulsub').textContent='watching '+(f.watching||0)+' heavy-volume names'+'';
+  if(!rows.length){box.innerHTML='<div class="empty">nothing doing 100k+ under the line right now</div>';return}
+  // 11-18 HIS ASK: only names doing 100k+ NOW; the big time = its LATEST 100k minute (when it's working now), the first
+  // alert time small; its box (1-min / 5-min / both, outline only for both) and if it just broke OUT of a box; the line =
+  // YHOD before 9:30, PMHOD (today's premarket high) from 9:30.
+  const rth=etMin()>=570;
+  box.innerHTML=rows.map(r=>{const b=r.box||{},fresh=r.kind==='FRESH',px=r.now||r.px;
+    const L=(rth||fresh)&&r.pmh?lnTag('PMHOD',r.pmh,px):lnTag('YHOD',r.yhod,px);
+    const lv=(rth||fresh)&&r.pmh?r.pmh:r.yhod;
+    const bt=b.state==='both'?'<span class="bxtag both">IN 1M + 5M BOX '+(+b.b1).toPrecision(4)+' &ndash; '+(+b.t1).toPrecision(4)+'</span>'
+      :b.state==='1m'?'<span class="bxtag">1M BOX '+(+b.b1).toPrecision(4)+' &ndash; '+(+b.t1).toPrecision(4)+'</span>'
+      :b.state==='5m'?'<span class="bxtag">5M BOX '+(+b.b5).toPrecision(4)+' &ndash; '+(+b.t5).toPrecision(4)+'</span>':'';
+    const btp=b.press&&!(b.out1||b.out5)?ptTag(b.t1,b.taps,b.b1,b.why):bt;   // 11-24 PRESSING TOP replaces the box tag
+    const ot=(b.out1||b.out5)?'<span class="bxtag" style="background:#3b0d12;color:#ff8a8a;border-color:#ff5c5c">BROKE OUT OF '+(b.out1&&b.out5?'1M + 5M':b.out1?'1M':'5M')+' BOX '+(+(b.out5&&!b.out1?b.t5:b.t1)).toPrecision(4)+'</span>':'';
+    return '<div class="ulrow'+(b.state==='both'?' calminbox':'')+'"'+(fresh?' style="border-left-color:#7CFC00;background:#11291a"':'')+'><div class="aline">'
+    +'<span class="ulat"'+(fresh?' style="color:#7CFC00"':'')+'>'+(r.last100?'100k at '+r.last100:(r.at||''))+'</span>'
+    +'<span class="sym">'+r.sym+'</span>'
+    +(fresh?'<span style="background:#7CFC00;color:#111;font-weight:800;font-size:11px;padding:1px 6px;border-radius:4px">FRESH 9:30+</span>':'')
+    +'<span>'+(+px).toPrecision(4)+'</span>'
+    +(r.vbest?'<span class="v1chip" style="border-color:#1fd3ea">now '+big(r.vbest)+'/min</span>':'')
+    +(r.hot2?'<span style="background:#3a2a05;color:#f5c542;font-weight:700;font-size:11px;padding:1px 6px;border-radius:4px">&rarr; HOT 2 '+r.hot2+'</span>':'')
+    +L+btp+ot
+    +'<span class="arght dim">'+(lv?(((lv/px)-1)*100).toFixed(1)+'% to '+((rth||fresh)&&r.pmh?'PMHOD':'YHOD')+' &middot; ':'')+'first '+(r.at||'').slice(0,5)+'</span></div></div>'}).join('');
+}
+</script>
+<script>
+// ---------------- CALM layer (test copy, 11-18) ----------------
+// classes other code turns on/off by itself (it re-checks them every few seconds) -> keep them until that code changes
+// them, so a redraw doesn't flash them off and on
+const CALM_KEEP=['calmglow','pmhabove','k100row','inboxtr','ptr','goldtr','big100','first1gold','pmhgold','goldrow'];
+const symOf=c=>((c.textContent||'').trim().match(/^[A-Z][A-Z0-9.]*/)||[''])[0];
+function calmKey(n){if(n.nodeType!==1)return null;if(n.id)return n.id;if(n.dataset&&n.dataset.s)return 's:'+n.dataset.s;
+  if(n.tagName==='TR'){const c=n.querySelector('td.sym');if(c)return 'tr:'+symOf(c)}return null}
+function calmMorph(real,ghost){morphdom(real,ghost,{getNodeKey:calmKey,
+  onBeforeElUpdated:(f,t)=>{
+    if(f.tagName==='TD'&&f.classList.contains('sym')&&symOf(f)===symOf(t))return false;   // keep its ▲PMH / bell marks
+    CALM_KEEP.forEach(c=>{if(f.classList.contains(c)&&!t.classList.contains(c))t.classList.add(c)});
+    return !f.isEqualNode(t)}})}
+// draw on an OFF-SCREEN copy (getElementById hands the drawing code the copy; the screen keeps the real one untouched),
+// then change only what differs on the real one -> the same cards/rows stay on screen, blinking doesn't restart
+const CALM_G={};const _gid=document.getElementById.bind(document);
+document.getElementById=id=>CALM_G[id]||_gid(id);
+function calmWrap(name,ids){const orig=window[name];if(!orig)return;
+  window[name]=async function(...a){const sw=[];
+    ids.forEach(id=>{if(CALM_G[id])return;const r=_gid(id);if(!r)return;const g=r.cloneNode(true);CALM_G[id]=g;sw.push([id,r,g])});
+    try{return await orig.apply(this,a)}finally{sw.forEach(([id,r,g])=>{delete CALM_G[id];try{starPaint(g);boxPaint(g);sigPaint(g)}catch(e){}
+      if(name==='loadGold'&&g.style.display==='none'){g.className='gidle';g.innerHTML='&#11088; No gold right now'}
+      else if(name==='loadGold'){g.classList.remove('gidle')}
+      try{calmMorph(r,g)}catch(e){r.innerHTML=g.innerHTML;r.className=g.className}})}}}
+calmWrap('loadBrk',['t_brk']);
+calmWrap('loadAlerts',['alerts']);
+calmWrap('loadHot',['t_hot']);
+calmWrap('loadUnder',['under']);
+calmWrap('loadGold',['goldbar']);
+calmWrap('ringPaint',['ringbar','ringlist']);
+// 11-18 HIS PICK: no big yellow gold box on top -> a STAR on the stock itself (card + board rows), like the bell.
+// Bright star = gold right now; it shows the FIRST gold time today and the latest re-break (gold still re-alerts on a
+// retest, as the website says). Dim star = it was gold earlier today. The bell bar still says when gold rang.
+function starInfo(s){const bs=(RANG||[]).filter(r=>r.sym===s&&r.key&&r.key.indexOf('B|')===0).sort((a,b)=>a.t-b.t);
+  const on=GOLDSET&&GOLDSET[s];if(!on&&!bs.length)return null;
+  const first=bs.length?bs[0].at.slice(0,5):(on.since||'').slice(0,5);const last=on?(on.since||'').slice(0,5):bs[bs.length-1].at.slice(0,5);
+  return {on:!!on,first,last}}
+function starHtml(s,small){const i=starInfo(s);if(!i)return '';
+  return '<span class="gstar'+(i.on?' on':'')+'">'+(small?'':'&#11088; ')+'GOLD '+i.first+(i.last&&i.last!==i.first?(small?' &middot; ':' &middot; again ')+i.last:'')+'</span>'}
+function starPaint(root){root=root||document;
+  root.querySelectorAll('.arow[data-s] .aline .sym, td.sym').forEach(el=>{
+    const s=el.closest('.arow')?el.closest('.arow').dataset.s:symOf(el);const isTd=el.tagName==='TD';
+    let sp=isTd?el.querySelector('.gswrap'):el.parentNode.querySelector(':scope > .gswrap');const h=starHtml(s,false);
+    if(!h){if(sp)sp.remove();return}
+    if(!sp){sp=document.createElement('span');sp.className='gswrap';if(isTd)el.appendChild(sp);else el.insertAdjacentElement('afterend',sp)}
+    if(sp.innerHTML!==h)sp.innerHTML=h})}
+setInterval(()=>starPaint(),1500);
+// 11-18 HIS DESIGN: dashed outline ONLY when it sits in BOTH boxes (1-min + 5-min, the IN THE BOX the page already
+// draws); in only ONE box = a small tag "1M BOX lo-hi since" / "5M BOX lo-hi since", no outline. From 100K HERE (:8799).
+let BOXES={};
+async function loadBoxes(){try{const f=await (await fetch('http://127.0.0.1:8799/state',{cache:'no-store'})).json();BOXES=f.boxes||{}}catch(e){}boxPaint()}
+const p4=x=>(+x).toPrecision(4);
+function boxHtml(s,small){const b=BOXES[s];if(!b)return '';
+  if(b.press&&!(small===false&&b.state==='both'))return ptTag(b.box1_hi,b.taps,b.box1_lo,b.why,small);   // 11-24 PRESSING TOP (cards in BOTH boxes show it in place of IN THE BOX)
+  if(b.state==='both')return small?'<span class="bxtag both">1M+5M BOX</span>':'';     // the card already has IN THE BOX
+  const lo=b.state==='1m'?b.box1_lo:b.box5_lo,hi=b.state==='1m'?b.box1_hi:b.box5_hi;
+  return '<span class="bxtag">'+(b.state==='1m'?'1M':'5M')+' BOX'+(small?'':' '+p4(lo)+' &ndash; '+p4(hi)+' &middot; since '+b.since)+'</span>'}
+function boxPaint(root){root=root||document;
+  root.querySelectorAll('.arow[data-s] .aline .sym, td.sym').forEach(el=>{   // UNDER THE LINES rows carry their own box info (11-18)
+    const card=el.closest('.arow'),ul=null,isTd=el.tagName==='TD';
+    const s=card?card.dataset.s:symOf(el);
+    if(ul)ul.classList.toggle('calminbox',!!(BOXES[s]&&BOXES[s].state==='both'));
+    const h=boxHtml(s,isTd)+(ul&&BOXES[s]&&BOXES[s].state==='both'?'<span class="bxtag both">IN 1M + 5M BOX</span>':'');
+    let sp=isTd?el.querySelector('.bxwrap'):el.parentNode.querySelector(':scope > .bxwrap');
+    if(!h){if(sp)sp.remove();return}
+    if(!sp){sp=document.createElement('span');sp.className='bxwrap';if(isTd)el.appendChild(sp);else el.parentNode.appendChild(sp)}
+    if(sp.innerHTML!==h)sp.innerHTML=h})}
+loadBoxes();0;
+// 11-18 HIS PICK (idea B): in the board tables the signal WORDS go on a SECOND LINE under the ticker. Every row is
+// 2 lines tall (blank line if no signal), the ticker column has a fixed width -> no column ever gets pushed sideways.
+function sigPaint(root){root=root||document;
+  root.querySelectorAll('td.sym').forEach(td=>{let sl=td.querySelector(':scope > .sigline');
+    if(!sl){sl=document.createElement('span');sl.className='sigline';td.appendChild(td.ownerDocument.createTextNode(' '));td.appendChild(sl)}   // the space keeps the ticker readable as its own word
+    ['.gswrap','.rbwrap','.bxwrap'].forEach(q=>{const e=td.querySelector(':scope > '+q);if(e)sl.appendChild(e)});
+    // the push word, short: "PUSH 12:25" (gold already has its own GOLD word)
+    const rl=ringLast(symOf(td));let pu=sl.querySelector('.puW');const red=!!td.closest('tr.k100row');
+    const pwTxt=red?'CONSOLIDATION PUSH'+(rl&&rl.kind==='push'?' '+rl.at.slice(0,5):''):(rl&&rl.kind==='push'?'🔔 PUSH '+rl.at.slice(0,5):'');
+    if(pwTxt){if(!pu){pu=document.createElement('span');pu.className='puW';const bx=sl.querySelector('.bxwrap');sl.insertBefore(pu,bx||null)}if(pu.textContent!==pwTxt)pu.textContent=pwTxt;pu.classList.toggle('live',red)}
+    else if(pu)pu.remove();
+    const pt=td.querySelector('.pmT');let pw=sl.querySelector('.pmW');
+    if(pt){const w=pt.textContent.indexOf('HOD')>=0?'▲ ABOVE HOD':'▲ ABOVE PMH';if(!pw){pw=document.createElement('span');pw.className='pmW';sl.appendChild(pw)}if(pw.textContent!==w)pw.textContent=w}
+    else if(pw)pw.remove();
+    const empty=!sl.querySelector('.gswrap,.puW,.bxwrap,.pmW');sl.style.display=empty?'none':'';
+    if(!empty&&sl.firstChild&&sl.firstChild.nodeType===3)sl.firstChild.remove();
+    sl.title=sl.textContent.trim()})}
+setInterval(()=>sigPaint(),500);
+// blink only the first ~10 s of each gold, then a steady glow
+const CALM_T={};
+setInterval(()=>{const now=Date.now(),seen={};
+  document.querySelectorAll('.arow.first1gold,.arow.pmhgold,#goldbar:not(.gidle)').forEach(e=>{
+    const k=(e.id||e.dataset.s)+'|'+(e.id==='goldbar'?e.textContent.replace(/[\d.,]+[kM]?/g,'').slice(0,80):e.className.indexOf('pmhgold')>=0?'p':'f');
+    seen[k]=1;if(!CALM_T[k])CALM_T[k]=now;e.classList.toggle('calmglow',now-CALM_T[k]>10000)});
+  document.querySelectorAll('.calmglow').forEach(e=>{if(!e.matches('.arow.first1gold,.arow.pmhgold,#goldbar:not(.gidle)'))e.classList.remove('calmglow')});
+  Object.keys(CALM_T).forEach(k=>{if(!seen[k])delete CALM_T[k]})},1000);
+// sections never shrink back (no jumping); forget the max every 10 min
+const CALM_H={};let CALM_RESET=Date.now();
+setInterval(()=>{if(Date.now()-CALM_RESET>600000){CALM_RESET=Date.now();for(const k in CALM_H)delete CALM_H[k]}
+  ['ringlist','goldbar','alerts','under','t_brk','t_hot','volnote','k100'].forEach(id=>{const e=document.getElementById(id);if(!e||e.dataset.calmghost)return;
+    e.style.minHeight='';const h=e.offsetHeight;CALM_H[id]=Math.max(CALM_H[id]||0,h);e.style.minHeight=CALM_H[id]+'px'})},1000);
+</script>
+<script>all();0;load100k();0;loadGold();0;loadUnder();0;ringPaint();setInterval(ringPaint,1500);loadBells();setInterval(loadBells,3000);
+</script>
+<style>body{padding:0!important;background:#0c1118!important;overflow:hidden}body>*{display:none!important}body>#ringbar{display:flex!important;margin:0 0 6px;cursor:default}body>#alerts.on,body>#under.on{display:block!important;padding:6px 8px}#ringbar span.dim{display:none}body.nobell>#ringbar{display:none!important}.arow,.ulrow{margin-bottom:0}</style>
+<script>
+// played by the practice chart: NOW = the chart's clock, not today's
+BELL_ON=false;let NOWM=600;window.etMin=()=>NOWM;let busy=false,next=null;
+async function up(d){if(busy){next=d;return}busy=true;try{NOWM=d.nowm;DATA=d;if(d.reset){FIRST100={};COOLED={};LAST100={};GOLDSET={};PMHMAP={};PMHLV={};RANG=[];BSEEN=null;$('alerts').innerHTML='';$('under').innerHTML=''}
+ await loadBells();await loadAlerts();await loadHot().catch(()=>{});await loadBrk().catch(()=>{});await loadUnder();await fillVol();await loadGold();ringPaint();starPaint();
+ $('alerts').className='alertbox'+(d.rows.rows.length?' on':'');$('under').className='ulbox'+(!d.rows.rows.length&&d.under.show.length?' on':'')}catch(e){window.ERR=String(e)}busy=false;if(next){const n=next;next=null;up(n)}}
+window.up=up;window.ready=1;</script><script src="/hit.js" defer></script>
+</body></html>
