@@ -1,0 +1,662 @@
+<!doctype html><html><head><meta name="robots" content="noindex"><meta charset="utf-8">
+<title>HOT 2 SCANNER - replay</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#262b35;--fg:#e6e9ef;--dim:#8a93a3;
+--up:#2ecc71;--dn:#ff5c5c;--near:#1a2533;--acc:#7cc4f5;--hot:#ff9f43}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+font:14px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:14px}
+h1{font-size:17px;margin:0 0 2px}
+h2{font-size:14px;margin:22px 0 6px;letter-spacing:.4px}
+.sub{color:var(--dim);font-size:12px;margin-bottom:10px}
+.info{color:var(--dim);font-size:12px;margin:0 0 8px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:1040px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);color:var(--dim);font-weight:600;font-size:12px}
+td.l,th.l{text-align:left}
+tr.brk td{background:#2a1f10}
+tr.wake td{background:#102a1f}
+.sym{font-weight:700;font-size:15px}
+.up{color:var(--up)}.dn{color:var(--dn)}.dim{color:var(--dim)}.yl{color:var(--acc)}.ht{color:var(--hot)}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:700}
+.pn{background:#4a2a05;color:var(--hot)}
+.pi{background:#13283a;color:var(--acc)}
+.pu{background:#123524;color:var(--up)}
+.pm{background:#2b3240;color:var(--dim)}
+button{background:#2b3240;color:var(--fg);border:1px solid var(--line);padding:4px 9px;
+border-radius:6px;cursor:pointer;font-size:12px}button:hover{background:#353d4d}
+
+.alertbox{border:1px solid var(--line);border-radius:8px;background:#12141a;padding:10px 12px;
+font-size:13px;line-height:1.6}
+.alertbox .at{color:var(--hot);font-weight:700;margin-right:8px}
+.alertbox .tx{color:#f5c542}
+
+.arow{border:1px solid var(--line);border-radius:7px;background:#15181f;padding:6px 8px 5px;
+ margin-bottom:4px;white-space:normal}
+.arow.pinned{border-left:3px solid var(--hot)}
+
+.arow.flash{background:#3a2a06;border-color:var(--hot)}
+
+.arow.big100{background:#4a0d3a;border:2px solid #ff3df0;box-shadow:0 0 14px #ff3df0}
+.abig{color:#fff;background:#ff3df0;font-weight:800;font-size:11px;padding:1px 6px;border-radius:4px;display:none}
+.arow.big100 .abig{display:inline}
+
+.arow.goldrow{background:#3d3100;border:2px solid #ffd000;box-shadow:0 0 18px #ffd000}
+.agold{color:#111;background:#ffd000;font-weight:800;font-size:11px;padding:1px 6px;border-radius:4px;display:none}
+.arow.goldrow .agold{display:inline}
+
+@keyframes g1blink{0%,100%{background:#5a4300;box-shadow:0 0 22px #ffd000}50%{background:#2a2000;box-shadow:0 0 4px #ffd000}}
+.arow.first1gold{border:3px solid #ffd000!important;animation:g1blink 1s ease-in-out infinite}
+.afirst{color:#111;background:#ffd000;font-weight:800;font-size:11px;padding:1px 6px;border-radius:4px;display:none}
+.arow.first1gold .afirst{display:inline}.arow.first1gold .abig{display:none}
+
+.arow.pmhgold{border:3px solid #ffd000!important;animation:g1blink 1s ease-in-out infinite}
+.apmh{color:#111;background:#ffd000;font-weight:800;font-size:11px;padding:1px 6px;border-radius:4px;display:none}
+
+.arow.pmhabove{border-left:6px solid #ffd000!important}
+tr.pmhabove td:first-child{border-left:5px solid #ffd000!important}
+.pmA{background:#3d3100;color:#ffd000;border:1px solid #ffd000;font-weight:800;font-size:11px;padding:0 6px;border-radius:4px;white-space:nowrap}
+.pmU{background:#262b35;color:#c9d1d9;font-weight:700;font-size:11px;padding:0 6px;border-radius:4px;white-space:nowrap}
+.pmT{color:#ffd000;font-weight:800;font-size:11px;margin-left:4px}
+.apmhx:empty{display:none}
+.arow.pmhgold .apmh{display:inline}.arow.pmhgold .abig{display:none}.arow.pmhgold .afirst{display:none}
+.alast{font-size:11px;color:#9aa4b2;border:1px dashed #555;border-radius:4px;padding:0 6px}
+.alast:empty{display:none}
+tr.ptr td{box-shadow:inset 0 0 0 9999px rgba(255,61,240,.16)} tr.ptr td:first-child{border-left:3px solid #ff3df0}
+tr.goldtr td{box-shadow:inset 0 0 0 9999px rgba(255,208,0,.22)!important} tr.goldtr td:first-child{border-left:4px solid #ffd000}
+.aline{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.awhy{color:#f5c542;font-size:11.5px;line-height:1.45;margin-top:2px;white-space:normal}
+.adot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.adot.g{background:var(--up)}.adot.r{background:var(--dn)}.adot.x{background:#39414f}
+.arght{margin-left:auto;white-space:nowrap}
+.awa{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.9)}
+.aco{color:var(--up);text-shadow:0 0 8px rgba(34,224,122,.85)}
+.acnt{color:var(--acc);font-weight:700;font-size:12px}
+.afr{color:var(--hot);font-weight:700;font-size:11px;letter-spacing:.4px}
+.empty{color:var(--dim);padding:6px 2px}
+.err{background:#3a2a10;border:1px solid #6b4d12;color:#f5c542;padding:8px 10px;
+border-radius:6px;margin-bottom:10px;display:none}
+
+.v1{font-weight:700}
+.v1chip{font-weight:700;font-size:12px;padding:0 6px;border:1px solid var(--line);border-radius:6px}
+.vtop{background:#ffd84d!important;color:#111!important;border-radius:4px}
+.vtop .up,.vtop .dn{color:#111!important}
+tr.vtoprow td{box-shadow:inset 0 0 0 9999px rgba(255,216,77,.10)}
+.arow.vtoprow{border-color:#ffd84d}
+.volbar{font-weight:700;color:#ffd84d;font-size:15px;margin:2px 0 8px;min-height:20px}
+
+.k100{display:none;background:#5a0b0b;border:2px solid #ff3030;box-shadow:0 0 14px #ff3030;color:#fff;font-weight:800;
+ font-size:16px;padding:6px 10px;border-radius:7px;margin:2px 0 8px}
+tr.k100row td{box-shadow:inset 0 0 0 9999px rgba(255,48,48,.22)!important}
+.arow.k100row{border:2px solid #ff3030!important;box-shadow:0 0 12px #ff3030}
+
+
+.arow.inbox{border:2px dashed #cfd6e0!important;background:#181c24}
+.ainbox{background:#2a2f3a;color:#e6e9ef;border:1px dashed #cfd6e0;font-weight:800;font-size:10.5px;padding:1px 6px;border-radius:4px;white-space:nowrap}
+
+@keyframes ptblink{0%,100%{background:#5a0f18;border-color:#ff3b3b;color:#fff}50%{background:#1e0a0d;border-color:#7a1d24;color:#ff8a8a}}
+.ptop{display:inline-block;border:2px solid #ff3b3b;font-weight:800;font-size:11px;padding:1px 7px;border-radius:4px;white-space:nowrap;margin:0 4px;animation:ptblink 1s ease-in-out infinite}
+tr.inboxtr td{box-shadow:inset 0 0 0 9999px rgba(207,214,224,.08)} tr.inboxtr td:first-child{border-left:3px dashed #cfd6e0}
+.arow.k100row .aline::after,tr.k100row td:nth-child(3)::after{content:'CONSOLIDATION PUSH';background:#ff3030;color:#fff;
+ font-weight:800;font-size:10.5px;padding:1px 6px;border-radius:4px;margin-left:6px;white-space:nowrap}
+
+
+.ulbox{border:1px solid #1fb5c9;border-radius:8px;background:#0d1d22;padding:10px 12px;font-size:13px}
+.ulrow{border:1px solid #1f4a52;border-left:4px solid #1fd3ea;border-radius:7px;background:#102a30;padding:6px 8px 5px;margin-bottom:4px}
+.ulrow .sym{color:#5fe8ff}
+.ulat{color:#1fd3ea;font-weight:700;margin-right:6px}
+.lnU{background:#3a1420;color:#ff8fa8;font-weight:700;font-size:11px;padding:1px 6px;border-radius:4px}
+.lnA{background:#123524;color:#2ecc71;font-weight:700;font-size:11px;padding:1px 6px;border-radius:4px}
+</style><style>
+body{font-variant-numeric:tabular-nums}
+.calmglow{animation:none!important;box-shadow:0 0 12px #ffd00088!important}
+#goldbar.gidle{display:block!important;border:1px dashed #3a4150!important;color:#8a93a3!important;font-size:13px!important;
+  font-weight:400!important;background:#151922!important;animation:none!important}
+#goldbar,#goldbar.gidle{display:none!important}
+.gstar{display:inline-block;font-size:11px;font-weight:800;padding:1px 6px;border-radius:5px;margin:0 4px;background:#3a2a05;color:#d9b85a;white-space:nowrap}
+.gstar.on{background:#ffd000;color:#3a2a05}
+.bxtag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;margin:0 4px;
+  border:1px solid #4a5568;color:#c9d1dd;background:#1b2029;white-space:nowrap}
+.bxtag.both{border:1.5px dashed #e6ecf5;color:#fff;background:transparent}
+.ulrow.calminbox{outline:2px dashed #e6ecf5;outline-offset:-2px}
+td.sym{width:210px;min-width:210px;max-width:210px;white-space:nowrap;vertical-align:middle}
+td.sym .sigline{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;vertical-align:middle;margin-left:8px}
+td.sym .sigline>*{line-height:14px}
+td.sym .pmT,td.sym .rbwrap{display:none}
+td.sym .gstar,td.sym .bxtag,td.sym .puW,td.sym .pmW{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;border-radius:4px;margin:0}
+td.sym .puW{background:#3b0d12;color:#ff8a8a}
+tr.k100row td.sym::after{display:none!important}
+td.sym .puW.live{background:#ff2b2b;color:#2a0507}
+td.sym .pmW{border:1px solid #6b5a10;color:#ffd000}
+</style><script src="https://cdn.jsdelivr.net/npm/morphdom@2.7.4/dist/morphdom-umd.min.js"></script></head><body>
+<h1 style="font-size:22px;letter-spacing:1px">HOT 2 <span style="color:#ff3df0">SCANNER</span></h1>
+<div class="sub" id="hdr">loading...</div>
+<button id="bellbtn" onclick="bellToggle()" style="border:1px solid #ffd000;border-radius:6px;padding:3px 10px;font-weight:800;font-size:12px;cursor:pointer;margin:2px 0 6px;background:#5a4300;color:#fff">&#128276; Gold bell</button>
+<style>
+@keyframes rbring{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(20deg)}20%{transform:rotate(-18deg)}30%{transform:rotate(13deg)}40%{transform:rotate(-10deg)}50%{transform:rotate(6deg)}}
+@keyframes rbflash{0%,100%{background:#3a2a05}50%{background:#6b4d08}}
+@keyframes rbflashr{0%,100%{background:#3b0d12}50%{background:#6e1520}}
+.rbell{display:inline-block;margin:0 3px;font-size:15px;transform-origin:50% 10%}
+.rbell.ringing{animation:rbring 1.4s ease-in-out infinite;font-size:18px}
+.rbtag{display:inline-block;padding:1px 6px;border-radius:5px;font-size:11px;font-weight:800;margin-right:4px}
+.rbtag.gold{background:#ffc83d;color:#3a2a05}.rbtag.push{background:#ff3b3b;color:#2a0507}
+.rbtag.old.gold{background:#3a2a05;color:#ffd666}.rbtag.old.push{background:#3b0d12;color:#ff8a8a}
+.rbtag.under{background:#1fd3ea;color:#04262c}.rbtag.old.under{background:#0d2a30;color:#7fe6f3}
+#ringbar.under{border-color:#1fd3ea;background:#0d2a30}#ringbar.under.live{animation:rbflashb 1.4s infinite}
+@keyframes rbflashb{0%,100%{background:#0d2a30}50%{background:#11505a}}
+#ringbar{display:none;align-items:center;gap:10px;border:2px solid #ffc83d;border-radius:8px;padding:6px 10px;margin:2px 0 4px;cursor:pointer}
+#ringbar.idle{border:1px dashed #3a4150;background:#151922;cursor:default}
+#ringbar.gold{border-color:#ffc83d;background:#3a2a05}#ringbar.push{border-color:#ff3b3b;background:#3b0d12}
+#ringbar.gold.live{animation:rbflash 1.4s infinite}#ringbar.push.live{animation:rbflashr 1.4s infinite}
+#ringbar .rbt{font-size:15px;font-weight:800;color:#fff}#ringbar .rbw{font-size:12px;color:#e6d6a8}
+#ringlist{font-size:11px;color:#8a93a3;margin:0 0 6px}
+#ringalso{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:5px 0 2px 18px;padding:4px 10px;border-left:2px solid #3a4150}
+#ringalso .lbl{font-size:11px;color:#8a93a3}
+.achip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;cursor:pointer;border:1px solid}
+.achip.push{background:#3b0d12;border-color:#ff3b3b;color:#ff8a8a}.achip.under{background:#0d2a30;border-color:#1fd3ea;color:#7fe6f3}
+.rbflashrow{outline:3px solid #fff!important}
+</style>
+<div id="ringbar" onclick="ringJump()"></div><div id="ringalso"></div><div id="ringlist"></div>
+<div class="volbar" id="volnote"></div>
+<div class="k100" id="k100"></div>
+<div id="goldbar" style="display:none;border:3px solid #ffd000;color:#fff;font-weight:800;font-size:16px;padding:6px 10px;border-radius:7px;margin:2px 0 8px;animation:g1blink 1s ease-in-out infinite"></div>
+<div class="err" id="err"></div>
+
+<h2 class="ht">&#9889; BREAKING NOW <span class="dim" id="h2sub"></span></h2>
+<div class="wrap"><table id="t_brk"><thead><tr>
+<th class="l">#</th><th class="l">float</th><th class="l">ticker</th><th class="l">what</th><th>1-min vol</th><th>last</th><th>day</th>
+<th>vs break</th><th>vol</th><th>% float</th><th>shares</th><th class="l">why</th>
+<th></th></tr></thead><tbody></tbody></table></div>
+
+<h2 style="color:#f5c542">&#128276; HOT 2 ALERTS <span class="dim" id="alsub"></span></h2>
+<div class="alertbox" id="alerts"><div class="empty">loading...</div></div>
+
+<div class="ulbox" id="under" style="display:none"></div><span id="ulsub" style="display:none"></span><h2 class="yl">&#128293; HOT NOW <span class="dim" id="hnsub"></span></h2>
+<div class="wrap"><table id="t_hot"><thead><tr>
+<th class="l">#</th><th class="l">float</th><th class="l">ticker</th><th class="l">status</th><th>1-min vol</th><th>price</th>
+<th>day %</th><th>5-min %</th><th>5-min $</th><th>vol pace</th><th>day volume</th>
+<th>leg began</th><th>from HOD</th><th>vs YHOD</th><th></th>
+</tr></thead><tbody></tbody></table></div>
+
+
+<script>
+let DATA=null, LAST_AT=null; const SHOTS=[{"hot2":{"rows":[{"rank":1,"sym":"NXAT","block":"BREAKING NOW","last":0.6569,"day_pct":54.93,"turn_pct":685.9,"sh_since":9285604,"float":1353781.0,"sus_x":0.4,"vs_break_pct":49.737861864599964,"why":"broke premarket high 0.4243 at 09:36, +48.2% over it, 0x normal minute, 684.4% of float traded since &middot; 9,265,259 sh / $6,024,271 since the break"},{"rank":2,"sym":"BNAI","block":"BREAKING NOW","last":9.0,"day_pct":35.34,"turn_pct":21.64,"sh_since":963315,"float":4451258.0,"sus_x":2.1,"vs_break_pct":2.7397260273972712,"why":"broke premarket high 8.75 at 13:27:08, +2.2% over it, 4x normal minute, 17.2% of float traded since &middot; 766,877 sh / $6,863,549 since the break"},{"rank":3,"sym":"SPCE","block":"BREAKING NOW","last":1.1,"day_pct":10.0,"turn_pct":1.63,"sh_since":1534893,"float":94416202.0,"sus_x":2.5,"vs_break_pct":7.317073170731736,"why":"broke premarket high 1.02 at 12:04, +6.8% over it, 3x normal minute, 1.6% of float traded since &middot; 1,509,726 sh / $1,653,150 since the break"},{"rank":4,"sym":"NUAI","block":"BREAKING NOW","last":4.27,"day_pct":3.89,"turn_pct":1.0,"sh_since":945735,"float":94523317.0,"sus_x":3.9,"vs_break_pct":5.043050430504281,"why":"broke premarket high 4.05 at 12:27, +5.3% over it, 4x normal minute, 1.0% of float traded since &middot; 937,228 sh / $4,011,336 since the break"},{"rank":5,"sym":"SLSN","block":"BREAKING NOW","last":2.17,"day_pct":27.65,"turn_pct":0.41,"sh_since":291443,"float":70632445.0,"sus_x":6.3,"vs_break_pct":27.27272727272727,"why":"broke premarket high 1.70 at 09:46, +24.9% over it, 7x normal minute, 0.4% of float traded since &middot; 295,174 sh / $628,721 since the break"},{"rank":6,"sym":"BIOA","block":"BREAKING NOW","last":5.29,"day_pct":6.22,"turn_pct":0.21,"sh_since":93058,"float":44397817.0,"sus_x":12.6,"vs_break_pct":4.752475247524757,"why":"broke premarket high 5.00 at 10:37, +4.8% over it, 13x normal minute, 0.2% of float traded since &middot; 92,865 sh / $491,256 since the break"},{"rank":7,"sym":"TOPP","block":"IN PLAY","last":0.4966,"day_pct":57.65,"turn_pct":21.32,"sh_since":4199923,"float":19700000.0,"sus_x":4.9,"vs_break_pct":null,"why":""},{"rank":8,"sym":"FCUV","block":"IN PLAY","last":5.0286,"day_pct":36.28,"turn_pct":10.01,"sh_since":162024,"float":1618112.0,"sus_x":0.6,"vs_break_pct":null,"why":""},{"rank":9,"sym":"BGLC","block":"IN PLAY","last":1.075,"day_pct":84.9,"turn_pct":5.94,"sh_since":143589,"float":2417314.0,"sus_x":0.3,"vs_break_pct":null,"why":""},{"rank":10,"sym":"MEDS","block":"IN PLAY","last":1.72,"day_pct":16.22,"turn_pct":3.66,"sh_since":55493,"float":1516637.0,"sus_x":0.4,"vs_break_pct":null,"why":""},{"rank":11,"sym":"TRAW","block":"IN PLAY","last":0.2159,"day_pct":13.69,"turn_pct":1.85,"sh_since":279912,"float":15150669.0,"sus_x":1.0,"vs_break_pct":null,"why":""},{"rank":12,"sym":"KYNB","block":"IN PLAY","last":1.8695,"day_pct":34.5,"turn_pct":0.91,"sh_since":36727,"float":4048112.0,"sus_x":8.0,"vs_break_pct":null,"why":""},{"rank":13,"sym":"NRSN","block":"IN PLAY","last":1.7613,"day_pct":63.84,"turn_pct":0.4,"sh_since":146005,"float":36099813.0,"sus_x":0.8,"vs_break_pct":null,"why":""},{"rank":14,"sym":"APUS","block":"IN PLAY","last":3.01,"day_pct":30.3,"turn_pct":0.26,"sh_since":32732,"float":12575983.0,"sus_x":0.5,"vs_break_pct":null,"why":""},{"rank":15,"sym":"AGLT","block":"IN PLAY","last":6.515,"day_pct":20.87,"turn_pct":0.13,"sh_since":34578,"float":26326071.0,"sus_x":1.0,"vs_break_pct":null,"why":""},{"rank":16,"sym":"WHLR","block":"MOVING","last":0.3609,"day_pct":10.91,"turn_pct":17.72,"sh_since":107093,"float":604374.0,"sus_x":0.9,"vs_break_pct":null,"why":""},{"rank":17,"sym":"WATT","block":"MOVING","last":7.2529,"day_pct":6.35,"turn_pct":1.63,"sh_since":80579,"float":4946590.0,"sus_x":112.3,"vs_break_pct":null,"why":""},{"rank":18,"sym":"BYND","block":"MOVING","last":4.035,"day_pct":9.05,"turn_pct":0.18,"sh_since":32773,"float":18098407.0,"sus_x":2.4,"vs_break_pct":null,"why":""},{"rank":19,"sym":"HELP","block":"MOVING","last":8.23,"day_pct":7.3,"turn_pct":0.17,"sh_since":86597,"float":49894131.0,"sus_x":1.5,"vs_break_pct":null,"why":""},{"rank":20,"sym":"GEMI","block":"MOVING","last":1.415,"day_pct":8.02,"turn_pct":0.1,"sh_since":38657,"float":39225709.0,"sus_x":1.7,"vs_break_pct":null,"why":""},{"rank":21,"sym":"SHMD","block":"MOVING","last":1.84,"day_pct":8.24,"turn_pct":0.09,"sh_since":49638,"float":57800864.0,"sus_x":3.5,"vs_break_pct":null,"why":""},{"rank":22,"sym":"AADX","block":"MOVING","last":7.02,"day_pct":8.84,"turn_pct":0.08,"sh_since":34621,"float":45563607.0,"sus_x":0.9,"vs_break_pct":null,"why":""},{"rank":23,"sym":"CSIQ","block":"MOVING","last":5.22,"day_pct":7.85,"turn_pct":0.05,"sh_since":32615,"float":67816724.0,"sus_x":0.9,"vs_break_pct":null,"why":""},{"rank":24,"sym":"BMM","block":"MOVING","last":2.5193,"day_pct":7.2,"turn_pct":0.04,"sh_since":36924,"float":89031492.0,"sus_x":13.3,"vs_break_pct":null,"why":""},{"rank":25,"sym":"EH","block":"MOVING","last":2.44,"day_pct":5.63,"turn_pct":0.04,"sh_since":27544,"float":71984858.0,"sus_x":2.6,"vs_break_pct":null,"why":""}],"breaking":6,"matched":25},"hot":{"rows":[{"sym":"KYNB","last":1.8889,"day_pct":35.89,"mom5_pct":4.36,"dv5":117140,"wake_x":11.6,"day_vol":601386.0,"leg_began":"13:39","leg_min_ago":3.1,"fresh":true,"from_hod_pct":-2.63,"vs_yhod_pct":25.93,"float":4048112.0,"tier":"WAKING UP"},{"sym":"BNAI","last":8.9834,"day_pct":35.09,"mom5_pct":1.74,"dv5":3219839,"wake_x":2.2,"day_vol":18474392.0,"leg_began":"12:30","leg_min_ago":72.3,"fresh":false,"from_hod_pct":-4.63,"vs_yhod_pct":34.28,"float":4451258.0,"tier":"WAKING UP"},{"sym":"TOPP","last":0.5351,"day_pct":69.87,"mom5_pct":-5.07,"dv5":1986017,"wake_x":3.6,"day_vol":49104835.0,"leg_began":"13:34","leg_min_ago":8.0,"fresh":false,"from_hod_pct":-6.92,"vs_yhod_pct":25.91,"float":19700000.0,"tier":"IN PLAY"},{"sym":"FCUV","last":4.96,"day_pct":34.42,"mom5_pct":-0.6,"dv5":769484,"wake_x":0.5,"day_vol":7764927.0,"leg_began":"12:07","leg_min_ago":95.4,"fresh":false,"from_hod_pct":-29.14,"vs_yhod_pct":24.0,"float":1618112.0,"tier":"IN PLAY"},{"sym":"SPCE","last":1.1,"day_pct":10.0,"mom5_pct":-0.26,"dv5":317726,"wake_x":2.6,"day_vol":8179259.0,"leg_began":"13:20","leg_min_ago":22.1,"fresh":false,"from_hod_pct":-2.34,"vs_yhod_pct":0.0,"float":94416202.0,"tier":"IN PLAY"},{"sym":"NRSN","last":1.7401,"day_pct":61.87,"mom5_pct":-3.33,"dv5":261927,"wake_x":0.9,"day_vol":76171215.0,"leg_began":"08:00","leg_min_ago":342.2,"fresh":false,"from_hod_pct":-60.72,"vs_yhod_pct":51.31,"float":36099813.0,"tier":"IN PLAY"},{"sym":"NXAT","last":0.6699,"day_pct":58.0,"mom5_pct":4.61,"dv5":256520,"wake_x":0.4,"day_vol":104961056.0,"leg_began":"09:38","leg_min_ago":244.4,"fresh":false,"from_hod_pct":-26.12,"vs_yhod_pct":45.66,"float":1353781.0,"tier":"IN PLAY"},{"sym":"AGLT","last":6.51,"day_pct":20.78,"mom5_pct":0.31,"dv5":161051,"wake_x":0.7,"day_vol":2507026.0,"leg_began":"12:45","leg_min_ago":57.6,"fresh":false,"from_hod_pct":-0.15,"vs_yhod_pct":10.9,"float":26326071.0,"tier":"IN PLAY"},{"sym":"BGLC","last":1.08,"day_pct":85.76,"mom5_pct":-0.12,"dv5":143610,"wake_x":0.3,"day_vol":38740208.0,"leg_began":"11:00","leg_min_ago":162.5,"fresh":false,"from_hod_pct":-33.74,"vs_yhod_pct":83.05,"float":2417314.0,"tier":"IN PLAY"},{"sym":"APUS","last":3.02,"day_pct":30.74,"mom5_pct":0.0,"dv5":90047,"wake_x":0.4,"day_vol":15207903.0,"leg_began":"10:27","leg_min_ago":195.1,"fresh":false,"from_hod_pct":-11.95,"vs_yhod_pct":21.77,"float":12575983.0,"tier":"IN PLAY"},{"sym":"SLSN","last":2.165,"day_pct":27.35,"mom5_pct":1.64,"dv5":78154,"wake_x":2.5,"day_vol":839076.0,"leg_began":"12:05","leg_min_ago":97.6,"fresh":false,"from_hod_pct":-3.78,"vs_yhod_pct":25.14,"float":70632445.0,"tier":"IN PLAY"},{"sym":"MEDS","last":1.715,"day_pct":15.88,"mom5_pct":-0.87,"dv5":77211,"wake_x":0.4,"day_vol":15878838.0,"leg_began":"09:30","leg_min_ago":1692.3,"fresh":false,"from_hod_pct":-14.25,"vs_yhod_pct":-14.25,"float":1516637.0,"tier":"IN PLAY"},{"sym":"SIND","last":9.88,"day_pct":15.96,"mom5_pct":-1.0,"dv5":64971,"wake_x":3.4,"day_vol":171344.0,"leg_began":"12:34","leg_min_ago":68.2,"fresh":false,"from_hod_pct":-1.0,"vs_yhod_pct":12.15,"float":23110425.0,"tier":"IN PLAY"},{"sym":"ALGS","last":2.2394,"day_pct":50.3,"mom5_pct":0.42,"dv5":59185,"wake_x":0.3,"day_vol":30055473.0,"leg_began":"09:36","leg_min_ago":246.5,"fresh":false,"from_hod_pct":-31.1,"vs_yhod_pct":37.39,"float":6188223.0,"tier":"IN PLAY"},{"sym":"CUE","last":7.6,"day_pct":10.95,"mom5_pct":0.53,"dv5":51824,"wake_x":0.8,"day_vol":658660.0,"leg_began":"13:35","leg_min_ago":7.2,"fresh":false,"from_hod_pct":0.0,"vs_yhod_pct":0.26,"float":6108921.0,"tier":"IN PLAY"},{"sym":"HELP","last":8.2488,"day_pct":7.55,"mom5_pct":0.35,"dv5":740272,"wake_x":1.6,"day_vol":1874336.0,"leg_began":"12:57","leg_min_ago":45.5,"fresh":false,"from_hod_pct":-1.45,"vs_yhod_pct":6.99,"float":49894131.0,"tier":"MOVING"},{"sym":"WATT","last":7.2529,"day_pct":6.35,"mom5_pct":1.44,"dv5":584120,"wake_x":112.2,"day_vol":157703.0,"leg_began":"04:00","leg_min_ago":2021.9,"fresh":false,"from_hod_pct":-11.44,"vs_yhod_pct":2.51,"float":4946590.0,"tier":"MOVING"},{"sym":"AADX","last":7.035,"day_pct":9.07,"mom5_pct":0.36,"dv5":245922,"wake_x":0.9,"day_vol":1416528.0,"leg_began":"12:44","leg_min_ago":57.8,"fresh":false,"from_hod_pct":-0.42,"vs_yhod_pct":4.16,"float":45563607.0,"tier":"MOVING"},{"sym":"BIOA","last":5.27,"day_pct":5.82,"mom5_pct":0.38,"dv5":173936,"wake_x":6.5,"day_vol":444261.0,"leg_began":"04:22","leg_min_ago":560.2,"fresh":false,"from_hod_pct":-11.13,"vs_yhod_pct":3.33,"float":44397817.0,"tier":"MOVING"},{"sym":"BYND","last":4.05,"day_pct":9.46,"mom5_pct":0.87,"dv5":155743,"wake_x":2.8,"day_vol":919537.0,"leg_began":"09:31","leg_min_ago":1690.9,"fresh":false,"from_hod_pct":-0.76,"vs_yhod_pct":-0.76,"float":18098407.0,"tier":"MOVING"},{"sym":"CSIQ","last":5.21,"day_pct":7.64,"mom5_pct":-0.27,"dv5":124170,"wake_x":0.7,"day_vol":2863119.0,"leg_began":"07:42","leg_min_ago":1800.6,"fresh":false,"from_hod_pct":-8.93,"vs_yhod_pct":-4.93,"float":67816724.0,"tier":"MOVING"},{"sym":"BMM","last":2.53,"day_pct":7.66,"mom5_pct":3.05,"dv5":95586,"wake_x":14.3,"day_vol":287873.0,"leg_began":"08:26","leg_min_ago":1755.8,"fresh":false,"from_hod_pct":-8.33,"vs_yhod_pct":-5.6,"float":89031492.0,"tier":"MOVING"},{"sym":"SHMD","last":1.83,"day_pct":7.65,"mom5_pct":-0.54,"dv5":88784,"wake_x":3.3,"day_vol":857169.0,"leg_began":"13:32","leg_min_ago":10.5,"fresh":false,"from_hod_pct":-2.66,"vs_yhod_pct":3.39,"float":57800864.0,"tier":"MOVING"},{"sym":"GEMI","last":1.43,"day_pct":9.16,"mom5_pct":0.7,"dv5":77179,"wake_x":2.3,"day_vol":1633482.0,"leg_began":"04:02","leg_min_ago":2020.5,"fresh":false,"from_hod_pct":-12.27,"vs_yhod_pct":-6.54,"float":39225709.0,"tier":"MOVING"},{"sym":"OMH","last":4.06,"day_pct":8.85,"mom5_pct":0.62,"dv5":72000,"wake_x":0.5,"day_vol":13428906.0,"leg_began":"07:25","leg_min_ago":377.0,"fresh":false,"from_hod_pct":-20.88,"vs_yhod_pct":-5.34,"float":23101131.0,"tier":"MOVING"},{"sym":"EH","last":2.44,"day_pct":5.63,"mom5_pct":0.0,"dv5":62720,"wake_x":2.3,"day_vol":797586.0,"leg_began":null,"leg_min_ago":null,"fresh":false,"from_hod_pct":-3.56,"vs_yhod_pct":-0.81,"float":71984858.0,"tier":"MOVING"},{"sym":"CLNN","last":4.84,"day_pct":5.45,"mom5_pct":2.22,"dv5":46372,"wake_x":9.0,"day_vol":79568.0,"leg_began":"09:31","leg_min_ago":251.2,"fresh":false,"from_hod_pct":-1.02,"vs_yhod_pct":4.09,"float":11778307.0,"tier":"MOVING"},{"sym":"NFE","last":5.125,"day_pct":13.89,"mom5_pct":-1.06,"dv5":36844,"wake_x":1.1,"day_vol":255212.0,"leg_began":"12:08","leg_min_ago":93.9,"fresh":false,"from_hod_pct":-5.27,"vs_yhod_pct":11.9,"float":12198731.0,"tier":"MOVING"},{"sym":"WHLR","last":0.369,"day_pct":13.4,"mom5_pct":1.71,"dv5":35245,"wake_x":0.8,"day_vol":59384717.0,"leg_began":"04:35","leg_min_ago":547.0,"fresh":false,"from_hod_pct":-42.33,"vs_yhod_pct":3.59,"float":604374.0,"tier":"MOVING"},{"sym":"OCCI","last":1.49,"day_pct":5.67,"mom5_pct":2.41,"dv5":33226,"wake_x":1.7,"day_vol":664854.0,"leg_began":"12:27","leg_min_ago":74.8,"fresh":false,"from_hod_pct":-6.29,"vs_yhod_pct":3.47,"float":29088071.0,"tier":"MOVING"},{"sym":"RYAM","last":5.155,"day_pct":6.51,"mom5_pct":0.1,"dv5":29940,"wake_x":0.6,"day_vol":406271.0,"leg_began":"12:35","leg_min_ago":67.0,"fresh":false,"from_hod_pct":-0.29,"vs_yhod_pct":5.64,"float":67393566.0,"tier":"MOVING"},{"sym":"ACDC","last":3.07,"day_pct":11.64,"mom5_pct":-0.32,"dv5":29776,"wake_x":0.7,"day_vol":1469240.0,"leg_began":"13:41","leg_min_ago":1.6,"fresh":true,"from_hod_pct":-0.49,"vs_yhod_pct":9.84,"float":30757092.0,"tier":"MOVING"},{"sym":"TRAW","last":0.2162,"day_pct":13.85,"mom5_pct":25.12,"dv5":28546,"wake_x":0.4,"day_vol":2206934.0,"leg_began":"13:07","leg_min_ago":34.8,"fresh":false,"from_hod_pct":-20.95,"vs_yhod_pct":-9.31,"float":15150669.0,"tier":"MOVING"},{"sym":"DMRC","last":5.49,"day_pct":7.02,"mom5_pct":-0.36,"dv5":27862,"wake_x":3.3,"day_vol":96122.0,"leg_began":"11:14","leg_min_ago":1588.2,"fresh":false,"from_hod_pct":-5.67,"vs_yhod_pct":-5.67,"float":22093287.0,"tier":"MOVING"},{"sym":"SCYX","last":2.49,"day_pct":5.51,"mom5_pct":1.22,"dv5":27512,"wake_x":1.4,"day_vol":142015.0,"leg_began":"16:03","leg_min_ago":1299.0,"fresh":false,"from_hod_pct":-1.23,"vs_yhod_pct":5.07,"float":79442633.0,"tier":"MOVING"}],"matched":35},"rows":{"rows":[{"sym":"BIOA","at":"13:41:55","rank":6,"tier":"BREAKING NOW","n":1,"fresh":false,"why":"broke premarket high 5.00 at 10:37, +4.8% over it, 13x normal minute, 0.2% of float traded since &middot; 92,865 sh / $491,256 since the break","dots":["g","g","r"]},{"sym":"NUAI","at":"13:41:36","rank":5,"tier":"BREAKING NOW","n":2,"fresh":false,"why":"broke premarket high 4.05 at 12:27, +5.3% over it, 4x normal minute, 1.0% of float traded since &middot; 937,228 sh / $4,011,336 since the break","dots":["r","r","g"]},{"sym":"NXAT","at":"13:41:09","rank":1,"tier":"BREAKING NOW","n":25,"fresh":false,"why":"broke premarket high 0.4243 at 09:36, +48.2% over it, 0x normal minute, 684.4% of float traded since &middot; 9,265,259 sh / $6,024,271 since the break","dots":["g","r","r"]},{"sym":"SPCE","at":"13:40:49","rank":4,"tier":"BREAKING NOW","n":5,"fresh":false,"why":"broke premarket high 1.02 at 12:04, +6.8% over it, 3x normal minute, 1.6% of float traded since &middot; 1,509,726 sh / $1,653,150 since the break","dots":["g","g","g"]},{"sym":"FCEL","at":"13:40:27","rank":4,"tier":"BREAKING NOW","n":3,"fresh":false,"why":"broke premarket high 6.99 at 12:42, +3.1% over it, 1x normal minute, 1.8% of float traded since &middot; 944,407 sh / $6,828,063 since the break","dots":["g","g","g"]}]},"vol":{"TOPP":{"v":519568,"pv":763158,"m":"13:41"},"BIOA":{"v":26317,"pv":1188,"m":"13:41"},"BNAI":{"v":77952,"pv":50036,"m":"13:41"},"NUAI":{"v":61540,"pv":5985,"m":"13:41"},"KYNB":{"v":12532,"pv":8109,"m":"13:41"},"NXAT":{"v":70271,"pv":57425,"m":"13:41"},"FCUV":{"v":16975,"pv":58333,"m":"13:41"},"SLSN":{"v":25199,"pv":704,"m":"13:41"},"SPCE":{"v":15672,"pv":16927,"m":"13:41"},"FCEL":{"v":5779,"pv":14589,"m":"13:41"}},"gold":{"gold":[]},"bells":{"bells":[]},"alerts":{"alerts":[]}},{"hot2":{"rows":[{"rank":1,"sym":"NXAT","block":"BREAKING NOW","last":0.6713,"day_pct":58.33,"turn_pct":688.3,"sh_since":9318137,"float":1353781.0,"sus_x":0.3,"vs_break_pct":53.02028721221792,"why":"broke premarket high 0.4243 at 09:36, +48.2% over it, 0x normal minute, 684.4% of float traded since &middot; 9,265,259 sh / $6,024,271 since the break"},{"rank":2,"sym":"TOPP","block":"BREAKING NOW","last":0.562,"day_pct":78.41,"turn_pct":24.64,"sh_since":4853638,"float":19700000.0,"sus_x":4.4,"vs_break_pct":6.004534428839281,"why":"broke premarket high 0.5200 at 13:37:05, +6.0% over it, 4x normal minute, 24.6% of float traded since &middot; 4,853,638 sh / $2,727,745 since the break"},{"rank":3,"sym":"BNAI","block":"BREAKING NOW","last":9.0058,"day_pct":35.43,"turn_pct":22.81,"sh_since":1015410,"float":4451258.0,"sus_x":2.0,"vs_break_pct":2.8059360730593674,"why":"broke premarket high 8.75 at 13:27:08, +2.2% over it, 4x normal minute, 17.2% of float traded since &middot; 766,877 sh / $6,863,549 since the break"},{"rank":4,"sym":"KYNB","block":"BREAKING NOW","last":1.87,"day_pct":34.53,"turn_pct":3.36,"sh_since":135981,"float":4048112.0,"sus_x":23.7,"vs_break_pct":25.385543784363684,"why":"broke premarket high 1.40 at 10:12, +30.1% over it, 22x normal minute, 3.0% of float traded since &middot; 120,635 sh / $234,020 since the break"},{"rank":5,"sym":"FCUV","block":"IN PLAY","last":4.96,"day_pct":34.42,"turn_pct":9.16,"sh_since":148238,"float":1618112.0,"sus_x":0.5,"vs_break_pct":null,"why":""},{"rank":6,"sym":"BGLC","block":"IN PLAY","last":1.07,"day_pct":84.04,"turn_pct":4.34,"sh_since":104952,"float":2417314.0,"sus_x":0.2,"vs_break_pct":null,"why":""},{"rank":7,"sym":"MEDS","block":"IN PLAY","last":1.71,"day_pct":15.54,"turn_pct":2.86,"sh_since":43432,"float":1516637.0,"sus_x":0.3,"vs_break_pct":null,"why":""},{"rank":8,"sym":"ALGS","block":"IN PLAY","last":2.2281,"day_pct":49.54,"turn_pct":0.42,"sh_since":26209,"float":6188223.0,"sus_x":0.3,"vs_break_pct":null,"why":""},{"rank":9,"sym":"NRSN","block":"IN PLAY","last":1.7511,"day_pct":62.89,"turn_pct":0.32,"sh_since":116859,"float":36099813.0,"sus_x":0.6,"vs_break_pct":null,"why":""},{"rank":10,"sym":"SPCE","block":"IN PLAY","last":1.1,"day_pct":10.0,"turn_pct":0.3,"sh_since":287321,"float":94416202.0,"sus_x":2.6,"vs_break_pct":null,"why":""},{"rank":11,"sym":"APUS","block":"IN PLAY","last":3.015,"day_pct":30.52,"turn_pct":0.25,"sh_since":30995,"float":12575983.0,"sus_x":0.4,"vs_break_pct":null,"why":""},{"rank":12,"sym":"SLSN","block":"IN PLAY","last":2.165,"day_pct":27.35,"turn_pct":0.05,"sh_since":32076,"float":70632445.0,"sus_x":2.1,"vs_break_pct":null,"why":""},{"rank":13,"sym":"WHLR","block":"MOVING","last":0.369,"day_pct":13.4,"turn_pct":13.74,"sh_since":83024,"float":604374.0,"sus_x":0.7,"vs_break_pct":null,"why":""},{"rank":14,"sym":"RAYA","block":"MOVING","last":0.567,"day_pct":33.44,"turn_pct":4.94,"sh_since":48556,"float":982569.0,"sus_x":0.5,"vs_break_pct":null,"why":""},{"rank":15,"sym":"WATT","block":"MOVING","last":7.2529,"day_pct":6.35,"turn_pct":1.63,"sh_since":80536,"float":4946590.0,"sus_x":112.2,"vs_break_pct":null,"why":""},{"rank":16,"sym":"BYND","block":"MOVING","last":4.05,"day_pct":9.46,"turn_pct":0.21,"sh_since":38623,"float":18098407.0,"sus_x":2.9,"vs_break_pct":null,"why":""},{"rank":17,"sym":"HELP","block":"MOVING","last":8.23,"day_pct":7.3,"turn_pct":0.18,"sh_since":90058,"float":49894131.0,"sus_x":1.6,"vs_break_pct":null,"why":""},{"rank":18,"sym":"GEMI","block":"MOVING","last":1.43,"day_pct":9.16,"turn_pct":0.14,"sh_since":56863,"float":39225709.0,"sus_x":2.5,"vs_break_pct":null,"why":""},{"rank":19,"sym":"SHMD","block":"MOVING","last":1.83,"day_pct":7.65,"turn_pct":0.08,"sh_since":48296,"float":57800864.0,"sus_x":3.3,"vs_break_pct":null,"why":""},{"rank":20,"sym":"BIOA","block":"MOVING","last":5.27,"day_pct":5.82,"turn_pct":0.07,"sh_since":32984,"float":44397817.0,"sus_x":6.5,"vs_break_pct":null,"why":""},{"rank":21,"sym":"AADX","block":"MOVING","last":7.035,"day_pct":9.07,"turn_pct":0.07,"sh_since":33562,"float":45563607.0,"sus_x":0.9,"vs_break_pct":null,"why":""},{"rank":22,"sym":"BMM","block":"MOVING","last":2.53,"day_pct":7.66,"turn_pct":0.04,"sh_since":37769,"float":89031492.0,"sus_x":15.0,"vs_break_pct":null,"why":""},{"rank":23,"sym":"EH","block":"MOVING","last":2.44,"day_pct":5.63,"turn_pct":0.04,"sh_since":25705,"float":71984858.0,"sus_x":2.4,"vs_break_pct":null,"why":""}],"breaking":4,"matched":23},"hot":{"rows":[{"sym":"KYNB","last":1.8889,"day_pct":35.89,"mom5_pct":4.36,"dv5":117140,"wake_x":11.6,"day_vol":601386.0,"leg_began":"13:39","leg_min_ago":3.1,"fresh":true,"from_hod_pct":-2.63,"vs_yhod_pct":25.93,"float":4048112.0,"tier":"WAKING UP"},{"sym":"BNAI","last":8.9834,"day_pct":35.09,"mom5_pct":1.74,"dv5":3219839,"wake_x":2.2,"day_vol":18474392.0,"leg_began":"12:30","leg_min_ago":72.3,"fresh":false,"from_hod_pct":-4.63,"vs_yhod_pct":34.28,"float":4451258.0,"tier":"WAKING UP"},{"sym":"TOPP","last":0.5351,"day_pct":69.87,"mom5_pct":-5.07,"dv5":1986017,"wake_x":3.6,"day_vol":49104835.0,"leg_began":"13:34","leg_min_ago":8.0,"fresh":false,"from_hod_pct":-6.92,"vs_yhod_pct":25.91,"float":19700000.0,"tier":"IN PLAY"},{"sym":"FCUV","last":4.96,"day_pct":34.42,"mom5_pct":-0.6,"dv5":769484,"wake_x":0.5,"day_vol":7764927.0,"leg_began":"12:07","leg_min_ago":95.4,"fresh":false,"from_hod_pct":-29.14,"vs_yhod_pct":24.0,"float":1618112.0,"tier":"IN PLAY"},{"sym":"SPCE","last":1.1,"day_pct":10.0,"mom5_pct":-0.26,"dv5":317726,"wake_x":2.6,"day_vol":8179259.0,"leg_began":"13:20","leg_min_ago":22.1,"fresh":false,"from_hod_pct":-2.34,"vs_yhod_pct":0.0,"float":94416202.0,"tier":"IN PLAY"},{"sym":"NRSN","last":1.7401,"day_pct":61.87,"mom5_pct":-3.33,"dv5":261927,"wake_x":0.9,"day_vol":76171215.0,"leg_began":"08:00","leg_min_ago":342.2,"fresh":false,"from_hod_pct":-60.72,"vs_yhod_pct":51.31,"float":36099813.0,"tier":"IN PLAY"},{"sym":"NXAT","last":0.6699,"day_pct":58.0,"mom5_pct":4.61,"dv5":256520,"wake_x":0.4,"day_vol":104961056.0,"leg_began":"09:38","leg_min_ago":244.4,"fresh":false,"from_hod_pct":-26.12,"vs_yhod_pct":45.66,"float":1353781.0,"tier":"IN PLAY"},{"sym":"AGLT","last":6.51,"day_pct":20.78,"mom5_pct":0.31,"dv5":161051,"wake_x":0.7,"day_vol":2507026.0,"leg_began":"12:45","leg_min_ago":57.6,"fresh":false,"from_hod_pct":-0.15,"vs_yhod_pct":10.9,"float":26326071.0,"tier":"IN PLAY"},{"sym":"BGLC","last":1.08,"day_pct":85.76,"mom5_pct":-0.12,"dv5":143610,"wake_x":0.3,"day_vol":38740208.0,"leg_began":"11:00","leg_min_ago":162.5,"fresh":false,"from_hod_pct":-33.74,"vs_yhod_pct":83.05,"float":2417314.0,"tier":"IN PLAY"},{"sym":"APUS","last":3.02,"day_pct":30.74,"mom5_pct":0.0,"dv5":90047,"wake_x":0.4,"day_vol":15207903.0,"leg_began":"10:27","leg_min_ago":195.1,"fresh":false,"from_hod_pct":-11.95,"vs_yhod_pct":21.77,"float":12575983.0,"tier":"IN PLAY"},{"sym":"SLSN","last":2.165,"day_pct":27.35,"mom5_pct":1.64,"dv5":78154,"wake_x":2.5,"day_vol":839076.0,"leg_began":"12:05","leg_min_ago":97.6,"fresh":false,"from_hod_pct":-3.78,"vs_yhod_pct":25.14,"float":70632445.0,"tier":"IN PLAY"},{"sym":"MEDS","last":1.715,"day_pct":15.88,"mom5_pct":-0.87,"dv5":77211,"wake_x":0.4,"day_vol":15878838.0,"leg_began":"09:30","leg_min_ago":1692.3,"fresh":false,"from_hod_pct":-14.25,"vs_yhod_pct":-14.25,"float":1516637.0,"tier":"IN PLAY"},{"sym":"SIND","last":9.88,"day_pct":15.96,"mom5_pct":-1.0,"dv5":64971,"wake_x":3.4,"day_vol":171344.0,"leg_began":"12:34","leg_min_ago":68.2,"fresh":false,"from_hod_pct":-1.0,"vs_yhod_pct":12.15,"float":23110425.0,"tier":"IN PLAY"},{"sym":"ALGS","last":2.2394,"day_pct":50.3,"mom5_pct":0.42,"dv5":59185,"wake_x":0.3,"day_vol":30055473.0,"leg_began":"09:36","leg_min_ago":246.5,"fresh":false,"from_hod_pct":-31.1,"vs_yhod_pct":37.39,"float":6188223.0,"tier":"IN PLAY"},{"sym":"CUE","last":7.6,"day_pct":10.95,"mom5_pct":0.53,"dv5":51824,"wake_x":0.8,"day_vol":658660.0,"leg_began":"13:35","leg_min_ago":7.2,"fresh":false,"from_hod_pct":0.0,"vs_yhod_pct":0.26,"float":6108921.0,"tier":"IN PLAY"},{"sym":"HELP","last":8.2488,"day_pct":7.55,"mom5_pct":0.35,"dv5":740272,"wake_x":1.6,"day_vol":1874336.0,"leg_began":"12:57","leg_min_ago":45.5,"fresh":false,"from_hod_pct":-1.45,"vs_yhod_pct":6.99,"float":49894131.0,"tier":"MOVING"},{"sym":"WATT","last":7.2529,"day_pct":6.35,"mom5_pct":1.44,"dv5":584120,"wake_x":112.2,"day_vol":157703.0,"leg_began":"04:00","leg_min_ago":2021.9,"fresh":false,"from_hod_pct":-11.44,"vs_yhod_pct":2.51,"float":4946590.0,"tier":"MOVING"},{"sym":"AADX","last":7.035,"day_pct":9.07,"mom5_pct":0.36,"dv5":245922,"wake_x":0.9,"day_vol":1416528.0,"leg_began":"12:44","leg_min_ago":57.8,"fresh":false,"from_hod_pct":-0.42,"vs_yhod_pct":4.16,"float":45563607.0,"tier":"MOVING"},{"sym":"BIOA","last":5.27,"day_pct":5.82,"mom5_pct":0.38,"dv5":173936,"wake_x":6.5,"day_vol":444261.0,"leg_began":"04:22","leg_min_ago":560.2,"fresh":false,"from_hod_pct":-11.13,"vs_yhod_pct":3.33,"float":44397817.0,"tier":"MOVING"},{"sym":"BYND","last":4.05,"day_pct":9.46,"mom5_pct":0.87,"dv5":155743,"wake_x":2.8,"day_vol":919537.0,"leg_began":"09:31","leg_min_ago":1690.9,"fresh":false,"from_hod_pct":-0.76,"vs_yhod_pct":-0.76,"float":18098407.0,"tier":"MOVING"},{"sym":"CSIQ","last":5.21,"day_pct":7.64,"mom5_pct":-0.27,"dv5":124170,"wake_x":0.7,"day_vol":2863119.0,"leg_began":"07:42","leg_min_ago":1800.6,"fresh":false,"from_hod_pct":-8.93,"vs_yhod_pct":-4.93,"float":67816724.0,"tier":"MOVING"},{"sym":"BMM","last":2.53,"day_pct":7.66,"mom5_pct":3.05,"dv5":95586,"wake_x":14.3,"day_vol":287873.0,"leg_began":"08:26","leg_min_ago":1755.8,"fresh":false,"from_hod_pct":-8.33,"vs_yhod_pct":-5.6,"float":89031492.0,"tier":"MOVING"},{"sym":"SHMD","last":1.83,"day_pct":7.65,"mom5_pct":-0.54,"dv5":88784,"wake_x":3.3,"day_vol":857169.0,"leg_began":"13:32","leg_min_ago":10.5,"fresh":false,"from_hod_pct":-2.66,"vs_yhod_pct":3.39,"float":57800864.0,"tier":"MOVING"},{"sym":"GEMI","last":1.43,"day_pct":9.16,"mom5_pct":0.7,"dv5":77179,"wake_x":2.3,"day_vol":1633482.0,"leg_began":"04:02","leg_min_ago":2020.5,"fresh":false,"from_hod_pct":-12.27,"vs_yhod_pct":-6.54,"float":39225709.0,"tier":"MOVING"},{"sym":"OMH","last":4.06,"day_pct":8.85,"mom5_pct":0.62,"dv5":72000,"wake_x":0.5,"day_vol":13428906.0,"leg_began":"07:25","leg_min_ago":377.0,"fresh":false,"from_hod_pct":-20.88,"vs_yhod_pct":-5.34,"float":23101131.0,"tier":"MOVING"},{"sym":"EH","last":2.44,"day_pct":5.63,"mom5_pct":0.0,"dv5":62720,"wake_x":2.3,"day_vol":797586.0,"leg_began":null,"leg_min_ago":null,"fresh":false,"from_hod_pct":-3.56,"vs_yhod_pct":-0.81,"float":71984858.0,"tier":"MOVING"},{"sym":"CLNN","last":4.84,"day_pct":5.45,"mom5_pct":2.22,"dv5":46372,"wake_x":9.0,"day_vol":79568.0,"leg_began":"09:31","leg_min_ago":251.2,"fresh":false,"from_hod_pct":-1.02,"vs_yhod_pct":4.09,"float":11778307.0,"tier":"MOVING"},{"sym":"NFE","last":5.125,"day_pct":13.89,"mom5_pct":-1.06,"dv5":36844,"wake_x":1.1,"day_vol":255212.0,"leg_began":"12:08","leg_min_ago":93.9,"fresh":false,"from_hod_pct":-5.27,"vs_yhod_pct":11.9,"float":12198731.0,"tier":"MOVING"},{"sym":"WHLR","last":0.369,"day_pct":13.4,"mom5_pct":1.71,"dv5":35245,"wake_x":0.8,"day_vol":59384717.0,"leg_began":"04:35","leg_min_ago":547.0,"fresh":false,"from_hod_pct":-42.33,"vs_yhod_pct":3.59,"float":604374.0,"tier":"MOVING"},{"sym":"OCCI","last":1.49,"day_pct":5.67,"mom5_pct":2.41,"dv5":33226,"wake_x":1.7,"day_vol":664854.0,"leg_began":"12:27","leg_min_ago":74.8,"fresh":false,"from_hod_pct":-6.29,"vs_yhod_pct":3.47,"float":29088071.0,"tier":"MOVING"},{"sym":"RYAM","last":5.155,"day_pct":6.51,"mom5_pct":0.1,"dv5":29940,"wake_x":0.6,"day_vol":406271.0,"leg_began":"12:35","leg_min_ago":67.0,"fresh":false,"from_hod_pct":-0.29,"vs_yhod_pct":5.64,"float":67393566.0,"tier":"MOVING"},{"sym":"ACDC","last":3.07,"day_pct":11.64,"mom5_pct":-0.32,"dv5":29776,"wake_x":0.7,"day_vol":1469240.0,"leg_began":"13:41","leg_min_ago":1.6,"fresh":true,"from_hod_pct":-0.49,"vs_yhod_pct":9.84,"float":30757092.0,"tier":"MOVING"},{"sym":"TRAW","last":0.2162,"day_pct":13.85,"mom5_pct":25.12,"dv5":28546,"wake_x":0.4,"day_vol":2206934.0,"leg_began":"13:07","leg_min_ago":34.8,"fresh":false,"from_hod_pct":-20.95,"vs_yhod_pct":-9.31,"float":15150669.0,"tier":"MOVING"},{"sym":"DMRC","last":5.49,"day_pct":7.02,"mom5_pct":-0.36,"dv5":27862,"wake_x":3.3,"day_vol":96122.0,"leg_began":"11:14","leg_min_ago":1588.2,"fresh":false,"from_hod_pct":-5.67,"vs_yhod_pct":-5.67,"float":22093287.0,"tier":"MOVING"},{"sym":"SCYX","last":2.49,"day_pct":5.51,"mom5_pct":1.22,"dv5":27512,"wake_x":1.4,"day_vol":142015.0,"leg_began":"16:03","leg_min_ago":1299.0,"fresh":false,"from_hod_pct":-1.23,"vs_yhod_pct":5.07,"float":79442633.0,"tier":"MOVING"}],"matched":35},"rows":{"rows":[{"sym":"TOPP","at":"13:43:06","rank":2,"tier":"BREAKING NOW","n":4,"fresh":false,"why":"broke premarket high 0.5200 at 13:37:05, +6.0% over it, 4x normal minute, 24.6% of float traded since &middot; 4,853,638 sh / $2,727,745 since the break","dots":["g","g","g"]},{"sym":"KYNB","at":"13:42:27","rank":3,"tier":"BREAKING NOW","n":2,"fresh":false,"why":"broke premarket high 1.40 at 10:12, +30.1% over it, 22x normal minute, 3.0% of float traded since &middot; 120,635 sh / $234,020 since the break","dots":["g","g","g"]},{"sym":"BIOA","at":"13:41:55","rank":6,"tier":"MOVING","n":1,"fresh":false,"why":"broke premarket high 5.00 at 10:37, +4.8% over it, 13x normal minute, 0.2% of float traded since &middot; 92,865 sh / $491,256 since the break","dots":["r","g","r"]},{"sym":"NUAI","at":"13:41:36","rank":5,"tier":"BREAKING NOW","n":2,"fresh":false,"why":"broke premarket high 4.05 at 12:27, +5.3% over it, 4x normal minute, 1.0% of float traded since &middot; 937,228 sh / $4,011,336 since the break","dots":["r","r","g"]},{"sym":"NXAT","at":"13:41:09","rank":1,"tier":"BREAKING NOW","n":25,"fresh":false,"why":"broke premarket high 0.4243 at 09:36, +48.2% over it, 0x normal minute, 684.4% of float traded since &middot; 9,265,259 sh / $6,024,271 since the break","dots":["g","g","g"]}]},"vol":{"TOPP":{"v":1049086,"pv":519568,"m":"13:42"},"BIOA":{"v":2185,"pv":26317,"m":"13:42"},"BNAI":{"v":48597,"pv":77952,"m":"13:42"},"KYNB":{"v":33717,"pv":12532,"m":"13:42"},"NUAI":{"v":22945,"pv":61540,"m":"13:42"},"NXAT":{"v":53884,"pv":70271,"m":"13:42"},"FCUV":{"v":17808,"pv":16975,"m":"13:42"},"SPCE":{"v":5495,"pv":15672,"m":"13:42"}},"gold":{"gold":[]},"bells":{"bells":[]},"alerts":{"alerts":[]}}];
+const _resp=o=>new Response(JSON.stringify(o===undefined||o===null?{}:o),{status:o?200:503,headers:{'Content-Type':'application/json'}});
+const _realFetch=window.fetch.bind(window);
+window.fetch=async function(u,o){const s=(typeof u==='string')?u:(u&&u.url)||String(u);
+  if(/^https?:/i.test(s)&&s.indexOf('127.0.0.1')<0) return _realFetch(u,o);
+  u=s;
+  if(!DATA) return _resp(null);
+  if(u.indexOf('/api/hot2_alerts')>=0) return _resp(DATA.alerts||{alerts:[]});
+  if(u.indexOf(':8783/api/rows')>=0) return DATA.rows?_resp(DATA.rows):new Response('{}',{status:503});
+  if(u.indexOf('/api/hot2')>=0) return _resp(DATA.hot2);
+  if(u.indexOf('/api/hot')>=0) return _resp(DATA.hot);
+  if(u.indexOf('/vol1m')>=0) return _resp(DATA.vol||{});
+  if(u.indexOf('/pmh_gold')>=0) return _resp(DATA.gold||{gold:[]});
+  if(u.indexOf('/bells')>=0) return DATA.bells?_resp(DATA.bells):new Response('{}',{status:503});
+  if(u.indexOf(':8799/state')>=0) return _resp(DATA.k100||{flash:[]});
+  if(u.indexOf(':8792/state')>=0) return DATA.under?_resp(DATA.under):new Response('{}',{status:503});
+  if(u.indexOf('/api/add')>=0) return _resp({});
+  return new Response('{}',{status:404});
+};
+</script>
+<script>
+const TOPN=5;
+const $=i=>document.getElementById(i);
+const J=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
+function num(x,d){if(x===null||x===undefined||x==='')return '-';
+  return Number(x).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d})}
+function pct(x,d){if(x===null||x===undefined)return '<span class="dim">-</span>';
+  const v=Number(x);const c=v>0?'up':(v<0?'dn':'dim');
+  return '<span class="'+c+'">'+(v>0?'+':'')+num(v,d===undefined?2:d)+'%</span>'}
+function big(x){if(x===null||x===undefined)return '-';const v=Number(x);
+  if(v>=1e9)return num(v/1e9,1)+'B'; if(v>=1e6)return num(v/1e6,1)+'M';
+  if(v>=1e3)return num(v/1e3,0)+'k'; return num(v,0)}
+function dol(x){if(x===null||x===undefined)return '-';return '$'+big(x)}
+function addBtn(s){return '';return '<button onclick="addSym(\''+s+'\')">+ list</button>'}
+async function addSym(s){try{await fetch('/api/add',{method:'POST',body:s});
+  $('hdr').textContent=s+' added to My list';}catch(e){}}
+function blockPill(b){const t=(b||'').toUpperCase();
+  if(t.indexOf('BREAK')>=0)return '<span class="pill pn">'+t+'</span>';
+  if(t.indexOf('PLAY')>=0)return '<span class="pill pi">'+t+'</span>';
+  return '<span class="pill pm">'+(t||'-')+'</span>'}
+let VOL={};
+const ETDAY=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+let BIG={};try{BIG=JSON.parse(localStorage.getItem('big100_'+ETDAY)||'{}')}catch(e){BIG={}}
+function etMin(){const t=new Date().toLocaleTimeString('en-GB',{timeZone:'America/New_York',hour12:false}).split(':');
+  return (+t[0])*60+(+t[1])+(+t[2])/60}
+let FIRST100={},COOLED={},LAST100={},GOLD=null;
+try{FIRST100=JSON.parse(localStorage.getItem('first100_'+ETDAY)||'{}');COOLED=JSON.parse(localStorage.getItem('cooled100_'+ETDAY)||'{}');
+    LAST100=JSON.parse(localStorage.getItem('last100_'+ETDAY)||'{}')}catch(e){}
+function save100(){try{localStorage.setItem('first100_'+ETDAY,JSON.stringify(FIRST100));localStorage.setItem('cooled100_'+ETDAY,JSON.stringify(COOLED));
+    localStorage.setItem('last100_'+ETDAY,JSON.stringify(LAST100))}catch(e){}}
+function vScore(s){const x=VOL[s];if(!x)return 0;return Math.max(x.v||0,x.pv||0)}
+function isHot(s){return vScore(s)>=100000}
+function hotLabel(s){return (FIRST100[s]&&!COOLED[s])?'1ST 100K BREAKOUT':(FIRST100[s]?'100K AGAIN':'100K NOW')}
+function lastTag(s){return (!isHot(s)&&LAST100[s])?('last 100k '+LAST100[s]):''}
+let GOLDSET={},PMHMAP={},GLINE='PM HIGH';
+function pmhChip(s){const x=PMHMAP[s];if(!x)return '';const L=x[0],pct=x[2];
+  const lv=(+L).toPrecision(4);
+  return x[3]?'<span class="pmA">ABOVE '+GLINE+' '+lv+' &middot; '+(pct>=0?'+':'')+pct.toFixed(1)+'% &middot; since '+x[3]+'</span>'
+             :'<span class="pmU">UNDER '+GLINE+' '+lv+' &middot; '+pct.toFixed(1)+'%</span>'}
+function applyPmh(){
+  document.querySelectorAll('.apmh').forEach(e=>e.textContent=GLINE+' BREAK + 100K');
+  document.querySelectorAll('.arow[data-s]').forEach(r=>{const s=r.dataset.s,x=PMHMAP[s];
+    r.classList.toggle('pmhabove',!!(x&&x[3]));const c=r.querySelector('.apmhx');if(c)c.innerHTML=pmhChip(s)});
+  document.querySelectorAll('td.v1[data-vsym]').forEach(td=>{const tr=td.closest('tr');if(!tr)return;const s=td.dataset.vsym,x=PMHMAP[s];
+    tr.classList.toggle('pmhabove',!!(x&&x[3]));const sc=tr.querySelector('td.sym');if(!sc)return;
+    let t=sc.querySelector('.pmT');if(x&&x[3]){if(!t){t=document.createElement('span');t.className='pmT';sc.appendChild(t)}t.textContent=GLINE=='DAY HIGH'?'\u25B2HOD':(GLINE=='YHOD'?'\u25B2YHOD':'\u25B2PMH')}else if(t)t.remove()});}
+async function loadGold(){let j;
+  const syms=[...new Set([...document.querySelectorAll('[data-s],[data-vsym]')].map(e=>e.dataset.s||e.dataset.vsym))].filter(Boolean);
+  try{j=await (await fetch('/pmh_gold?syms='+encodeURIComponent(syms.join(',')),{cache:'no-store'})).json()}catch(e){return}
+  GLINE=j.line||'PM HIGH';PMHMAP=j.pmh||{};applyPmh();
+  const g=j.gold||[];GOLDSET={};g.forEach(o=>GOLDSET[o.sym]=o);
+  const b=$('goldbar');
+  if(g.length){b.style.display='block';b.innerHTML=g.map(o=>'&#11088; '+GLINE+' BREAK + 100K: <b>'+o.sym+'</b> '+(+o.px).toPrecision(4)
+     +' &nbsp;broke '+(GLINE=='DAY HIGH'?"today's high (9:30-4:00) ":(GLINE=='YHOD'?"yesterday's high (YHOD) ":'the premarket high '))+(+o.level).toPrecision(4)+' on '+big(o.vol)+' &nbsp;<span style="opacity:.75">since '+o.since+'</span>').join('<br>')}
+  else b.style.display='none';
+  document.querySelectorAll('.arow[data-s]').forEach(r=>r.classList.toggle('pmhgold',!!GOLDSET[r.dataset.s]));
+  bellCheck();}
+let BELL_ON=true,BELL_SEEN=null,_ac=null,BELL_READY=false;
+BELL_ON=true;   
+function _actx(){if(!_ac){try{_ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return _ac}
+function bellSound(){const ac=_actx();if(!ac)return;if(ac.state==='suspended')ac.resume();
+  [0,0.22,0.44].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=[1568,1319,1568][i];
+    g.gain.setValueAtTime(0.0001,ac.currentTime+d);g.gain.exponentialRampToValueAtTime(0.35,ac.currentTime+d+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d+0.6);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+0.65)})}
+function bellBtn(){const b=$('bellbtn');if(!b)return;const ac=_ac;const needClick=BELL_ON&&(!BELL_READY||!ac||ac.state!=='running');
+  b.textContent=!BELL_ON?'\uD83D\uDD15 Bells OFF':(needClick?'\uD83D\uDD14 Click to allow the bells':'\uD83D\uDD14 Bells ON: gold chime + push sound');
+  b.style.background=!BELL_ON?'#262b35':(needClick?'#5a4300':'#1d4d2b');b.style.color=!BELL_ON?'#8a93a3':'#fff'}
+function bellToggle(){const ac=_actx();if(ac&&ac.state==='suspended')ac.resume().then(bellBtn);
+  if(BELL_ON&&!BELL_READY){BELL_READY=true;bellSound();bellBtn();return}
+  BELL_READY=true;BELL_ON=true;bellSound();bellBtn()}   
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='bellbtn')return;const ac=_actx();if(!ac)return;
+  BELL_READY=true;if(ac.state==='suspended')ac.resume().then(bellBtn);else bellBtn()},true);
+function bellCheck(){bellBtn()}
+let PMHG={},PMHARM={},PMHLV={};
+function pmhStep(s){const x=VOL[s];const L=PMHLV[s]||(x&&x.pmh);
+  if(etMin()<570||!x||!L||!x.px){PMHG[s]=false;return}
+  if(x.px<L*0.995){PMHARM[s]=true;PMHG[s]=false;return}
+  if(x.px<=L){PMHG[s]=false;return}
+  if(isHot(s)&&(PMHG[s]||PMHARM[s]!==false)){PMHG[s]=true;PMHARM[s]=false;return}
+  PMHG[s]=false}
+function checkBig(best,bv){
+  const now=etMin(); let ch=false;
+  document.querySelectorAll('.arow').forEach(r=>{
+    const s=r.dataset.s;if(!s)return;
+    const hot=isHot(s), x=VOL[s];
+    const at=(r.dataset.at||'').split(':');
+    const age=at.length>=2?now-((+at[0])*60+(+at[1])+(+(at[2]||0))/60):99;
+    if(hot&&r.dataset.first5==='1'&&!FIRST100[s]&&age>=0&&age<=2){FIRST100[s]=r.dataset.at;ch=true}
+    if(hot){const m=(x&&x.m)||'';if(LAST100[s]!==m){LAST100[s]=m;ch=true}}
+    if(!hot&&FIRST100[s]&&!COOLED[s]){COOLED[s]=true;ch=true}
+    r.classList.toggle('big100',hot);
+    r.classList.toggle('first1gold',hot&&r.dataset.n==='1');
+    r.classList.toggle('pmhgold',!!GOLDSET[s]);
+    r.classList.toggle('goldrow',!!best&&s===best&&bv>=100000);
+    const lb=r.querySelector('.abig');if(lb)lb.textContent=hotLabel(s);
+    const lt=r.querySelector('.alast');if(lt)lt.textContent=lastTag(s);
+  });
+  document.querySelectorAll('td.v1[data-vsym]').forEach(td=>{const tr=td.closest('tr');if(!tr)return;const s=td.dataset.vsym;
+    tr.classList.toggle('ptr',isHot(s));tr.classList.toggle('goldtr',!!best&&s===best&&bv>=100000)});
+  if(ch)save100();
+}
+function volHtml(s){const x=VOL[s];
+  if(!x||x.v===null||x.v===undefined)return '<span class="dim">-</span>';
+  if(x.est)return '~'+big(x.v);
+  const up=(x.pv===null||x.pv===undefined)||x.v>=x.pv;
+  return big(x.v)+' <span class="'+(up?'up':'dn')+'">'+(up?'&#9650;':'&#9660;')+'</span>'}
+function volTd(s){return '<td class="v1" data-vsym="'+s+'">'+volHtml(s)+'</td>'}
+async function fillVol(){
+  const els=[...document.querySelectorAll('[data-vsym]')];
+  const syms=[...new Set(els.map(e=>e.dataset.vsym))];
+  if(!syms.length){$('volnote').textContent='';return}
+  try{const r=await fetch('/vol1m?syms='+encodeURIComponent(syms.join(',')),{cache:'no-store'});
+    if(r.ok)VOL=await r.json();}catch(e){}
+  let best=null,bv=0;
+  syms.forEach(s=>{const x=VOL[s];if(x&&x.v!==null&&x.v>bv){bv=x.v;best=s}});
+  document.querySelectorAll('.vtoprow').forEach(r=>r.classList.remove('vtoprow'));
+  els.forEach(e=>{const s=e.dataset.vsym,x=VOL[s];
+    e.innerHTML=volHtml(s);
+    e.title=x&&x.v!==null?(x.est?('~'+num(x.v,0)+' shares/minute from the live quotes ('+x.m
+        +') -- no 1-minute candle is recorded for '+s)
+      :(x.m+' candle: '+num(x.v,0)+' shares'+(x.pv!==null&&x.pv!==undefined?'  (minute before: '+num(x.pv,0)+')':'')))
+      :'no current 1-minute volume for '+s+' (not recorded and not in the live quotes)';
+    const top=(s===best&&bv>0);e.classList.toggle('vtop',top);
+    if(top){const r=e.closest('tr')||e.closest('.arow');if(r)r.classList.add('vtoprow')}});
+  let gb=null,gv=0;syms.forEach(s=>{const v=vScore(s);if(v>gv){gv=v;gb=s}});
+  if(GOLD&&syms.includes(GOLD)&&vScore(GOLD)>=100000&&gb!==GOLD&&gv<vScore(GOLD)*1.2){gb=GOLD;gv=vScore(GOLD)}
+  GOLD=null;
+  checkBig(GOLD,gv);
+  $('volnote').innerHTML=best?('&#128266; MOST VOLUME RIGHT NOW: '+best+'  '+(VOL[best].est?'~':'')+num(bv,0)
+    +(VOL[best].est?' shares/min (live quotes)':' shares in the '+VOL[best].m+' candle')):'';
+}
+function fltTd(f){if(f===null||f===undefined||f==='')return '<td class="l dim">-</td>';
+  return '<td class="l" style="font-weight:700;color:'+(Number(f)<20e6?'#e6e9ef':'#8a93a3')+'">'+big(f)+'</td>'}
+function tierPill(t){const u=(t||'').toUpperCase();
+  if(u.indexOf('WAKING')>=0)return '<span class="pill pu">'+u+'</span>';
+  if(u.indexOf('IN PLAY')>=0)return '<span class="pill pi">'+u+'</span>';
+  if(u.indexOf('MOVING')>=0)return '<span class="pill pn">'+u+'</span>';
+  return '<span class="pill pm">'+(u||'-')+'</span>'}
+
+async function loadBrk(){
+  const j=await J('/api/hot2');
+  
+  $('h2sub').textContent=' '+(j.breaking||0)+' breaking now, '+(j.matched||0)+' on the board'
+    +' \u00b7 top '+TOPN+' shown'
+    ;
+  const b=$('t_brk').tBodies[0];b.innerHTML='';
+  const rows=(j.rows||[]).slice(0,TOPN);
+  if(!rows.length){b.innerHTML='<tr><td colspan="13" class="l dim">nothing on the board</td></tr>';return}
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    if((r.block||'').toUpperCase().indexOf('BREAK')>=0)tr.className='brk';
+    const why=(r.why||'').replace(/&middot;/g,'\u00b7');
+    tr.innerHTML='<td class="l dim">'+(i+1)+'</td>'
+      +fltTd(r.float)
+      +'<td class="l sym">'+r.sym+'</td>'
+      +'<td class="l">'+blockPill(r.block)+'</td>'
+      +volTd(r.sym)
+      +'<td>'+num(r.last,r.last<1?4:2)+'</td>'
+      +'<td>'+pct(r.day_pct)+'</td>'
+      +'<td>'+pct(r.vs_break_pct)+'</td>'
+      +'<td class="dim">'+(r.sus_x===null||r.sus_x===undefined?'-':num(r.sus_x,1)+'x')+'</td>'
+      +'<td>'+pct(r.turn_pct)+'</td>'
+      +'<td class="dim">'+big(r.sh_since)+'</td>'
+      +'<td class="l dim" id="why'+i+'"></td>'
+      +'<td>'+addBtn(r.sym)+'</td>';
+    {const s_=r.sym;if(isHot(s_))tr.classList.add('ptr');if(GOLD&&s_===GOLD)tr.classList.add('goldtr');if(K100[s_])tr.classList.add('k100row');else if(INBOX[s_])tr.classList.add('inboxtr');}
+    b.appendChild(tr);
+    const c=document.getElementById('why'+i); if(c)c.textContent=why;
+  });
+}
+const PILL={'BREAKING NOW':'pn','IN PLAY':'pi','WAKING UP':'pu','MOVING':'pm'};
+let flashed={};
+async function loadAlerts(){
+  const box=$('alerts');
+  let rows=null;
+  try{
+    const e=await fetch('http://127.0.0.1:8783/api/rows',{cache:'no-store'});
+    if(e.ok){rows=(await e.json()).rows||[];}
+  }catch(err){rows=null;}
+  if(rows&&rows.length){
+    $('alsub').textContent=' newest first \u00b7 '+rows.length+' shown';
+    let h='';
+    rows.forEach(k=>{
+      {const mm=/broke premarket high ([\d.]+)/.exec(k.why||'');if(mm)PMHLV[k.sym]=+mm[1];}
+      const isNew = k.fresh;
+      let d='';
+      (k.dots||['x','x','x']).forEach(v=>{
+        d+='<span class="adot '+(v==='g'?'g':(v==='r'?'r':'x'))+'"></span>';
+      });
+      h+='<div class="arow'+(k.pinned?' pinned':'')+(isNew?' flash':'')+(isHot(k.sym)?' big100':'')+(GOLD&&k.sym===GOLD?' goldrow':'')+(isHot(k.sym)&&(k.n||1)<=1?' first1gold':'')+(GOLDSET[k.sym]?' pmhgold':'')+(K100[k.sym]?' k100row':(INBOX[k.sym]?' inbox':''))+(PMHMAP[k.sym]&&PMHMAP[k.sym][3]?' pmhabove':'')
+        +'" data-n="'+(k.n||1)+'" data-s="'+k.sym+'" data-first5="'+((k.n||1)<=1&&k.rank&&k.rank<=5?1:0)+'" data-at="'+(k.at||'')+'">'
+        +'<div class="aline">'
+        +'<span class="at">'+(k.at||'')+'</span>'
+        +'<span class="sym yl">'+k.sym+'</span><span class="rbwrap">'+ringHtml(k.sym)+'</span>'
+        +(k.rank?'<span class="dim">#'+k.rank+'</span>':'')
+        +(k.tier?'<span class="pill '+(PILL[k.tier]||'pm')+'">'+k.tier+'</span>':'')
+        +'<span class="acnt">x'+(k.n||1)+'</span>'
+        +(k.fresh?'<span class="afr">FRESH 1st</span>':'')
+        +'<span class="agold">MOST VOLUME NOW</span>'
+        +'<span class="afirst">1ST ALERT + 100K</span>'
+        +'<span class="apmh">PM HIGH BREAK + 100K</span>'
+        +'<span class="apmhx">'+pmhChip(k.sym)+'</span>'
+        +(INBOX[k.sym]&&!K100[k.sym]&&INBOX[k.sym].press?ptTag(INBOX[k.sym].box1_hi,INBOX[k.sym].taps,INBOX[k.sym].box1_lo,INBOX[k.sym].why):'')
+        +(INBOX[k.sym]&&!K100[k.sym]&&!INBOX[k.sym].press?'<span class="ainbox">IN THE BOX '+(+INBOX[k.sym].box1_lo).toPrecision(4)+' – '+(+INBOX[k.sym].box1_hi).toPrecision(4)+' (1m + 5m) since '+INBOX[k.sym].since+'</span>':'')
+        +'<span class="abig">'+hotLabel(k.sym)+'</span>'
+        +'<span class="alast">'+lastTag(k.sym)+'</span>'
+        +'<span class="v1chip" data-vsym="'+k.sym+'">'+volHtml(k.sym)+'</span>'
+        +'<span class="arght">'+d
+        +'<span class="awa">'+(k.arrow?'&nbsp;&#9650;':'&nbsp;&nbsp;')+'</span>'
+        +'<span class="aco">'+(k.coil?'&nbsp;&#9650;':'&nbsp;&nbsp;')+'</span>'
+        +'</span></div>'
+        +'<div class="awhy">'+((k.why||'').replace(/&middot;/g,'\u00b7'))+'</div>'
+        +'</div>';
+    });
+    box.innerHTML=h;
+    return;
+  }
+  const j=await J('/api/hot2_alerts?since=0');
+  const a=(j.alerts||[]).slice().sort((x,y)=>y.epoch-x.epoch);
+  $('alsub').textContent=' newest first \u00b7 '+a.length+' held \u00b7 plain (rows service down)';
+  if(!a.length){box.innerHTML='<div class="empty">no HOT 2 alerts yet</div>';return}
+  box.innerHTML='';
+  a.slice(0,120).forEach(x=>{
+    const d=document.createElement('div');
+    d.style.whiteSpace='nowrap';d.style.overflow='hidden';d.style.textOverflow='ellipsis';
+    const s=document.createElement('span');s.className='at';s.textContent=x.at||'';
+    const t=document.createElement('span');t.className='tx';
+    t.textContent=(x.text||'').replace(/&middot;/g,'\u00b7');
+    d.appendChild(s);d.appendChild(t);box.appendChild(d);
+  });
+}
+async function loadHot(){
+  const j=await J('/api/hot');
+  $('hnsub').textContent=' top '+TOPN+' of '+(j.matched||0);
+  const b=$('t_hot').tBodies[0];b.innerHTML='';
+  const rows=(j.rows||[]).slice(0,TOPN);
+  if(!rows.length){b.innerHTML='<tr><td colspan="15" class="l dim">nothing hot right now</td></tr>';return}
+  rows.forEach((r,i)=>{
+    const tr=document.createElement('tr');
+    if((r.tier||'').toUpperCase().indexOf('WAKING')>=0)tr.className='wake';
+    tr.innerHTML='<td class="l dim">'+(i+1)+'</td>'
+      +fltTd(r.float)
+      +'<td class="l sym">'+r.sym+'</td>'
+      +'<td class="l">'+tierPill(r.tier)+(r.fresh?' <span class="pill pn">NEW</span>':'')+'</td>'
+      +volTd(r.sym)
+      +'<td>'+num(r.last,r.last<1?4:2)+'</td>'
+      +'<td>'+pct(r.day_pct)+'</td>'
+      +'<td>'+pct(r.mom5_pct)+'</td>'
+      +'<td class="dim">'+dol(r.dv5)+'</td>'
+      +'<td class="dim">'+(r.wake_x===null||r.wake_x===undefined?'-':num(r.wake_x,1)+'x')+'</td>'
+      +'<td class="dim">'+big(r.day_vol)+'</td>'
+      +'<td class="dim">'+(r.leg_began||'-')
+        +(r.leg_min_ago!==null&&r.leg_min_ago!==undefined?' <span class="dim">('+num(r.leg_min_ago,0)+'m)</span>':'')+'</td>'
+      +'<td>'+pct(r.from_hod_pct)+'</td>'
+      +'<td>'+pct(r.vs_yhod_pct)+'</td>'
+      +'<td>'+addBtn(r.sym)+'</td>';
+    {const s_=r.sym;if(isHot(s_))tr.classList.add('ptr');if(GOLD&&s_===GOLD)tr.classList.add('goldtr');if(K100[s_])tr.classList.add('k100row');else if(INBOX[s_])tr.classList.add('inboxtr');}
+    b.appendChild(tr);
+  });
+}
+async function all(){
+  try{await Promise.all([loadBrk(),loadAlerts(),loadHot()]);$('err').style.display='none';
+    await fillVol();applyPmh();ringPaint()}
+  catch(e){$('err').style.display='block';
+    $('err').textContent='waiting for live data...'}
+}
+let K100={},INBOX={};
+async function load100k(){
+  let f;try{f=await (await fetch('http://127.0.0.1:8799/state',{cache:'no-store'})).json()}catch(e){INBOX={};return}
+  const now=etMin(),fresh=[];K100={};INBOX=f.inbox||{};
+  (f.flash||[]).forEach(o=>{const t=(o.at||'').split(':');if(t.length<2)return;
+    const age=now-((+t[0])*60+(+t[1])+(+(t[2]||0))/60);if(age>=0&&age<=15){K100[o.sym]=o;fresh.push(o)}});
+  const b=$('k100');
+  if(false&&fresh.length){b.style.display='block';b.innerHTML=fresh.slice().reverse().map(o=>'&#128308; 100K HERE: '+o.sym+'  '+o.minute
+     +'  '+big(o.vol)+' sh  close '+o.close+' on top of box '+o.box1_lo+'-'+o.box1_hi).join('<br>')}
+  else{b.style.display='none'}
+  const lit=new Set();
+  document.querySelectorAll('tr,.arow').forEach(r=>{const s=r.dataset&&r.dataset.s?r.dataset.s:(r.querySelector&&r.querySelector('td:nth-child(3)')?r.querySelector('td:nth-child(3)').textContent.trim().split(' ')[0]:'');
+    r.classList.toggle('k100row',!!(s&&K100[s]));if(s&&K100[s])lit.add('P|'+s+'|'+K100[s].at)});
+  if(PUSH_SEEN===null){PUSH_SEEN=lit;return}
+}
+let PUSH_SEEN=null;
+function pushSound(){const ac=_actx();if(!ac)return;if(ac.state==='suspended')ac.resume();
+  const t0=ac.currentTime+0.02,dl=ac.createDelay(),fb=ac.createGain(),wet=ac.createGain();
+  dl.delayTime.value=0.18;fb.gain.value=0.35;wet.gain.value=0.5;dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(ac.destination);
+  [[262,0],[392,0.14]].forEach(([f,d])=>[ac.destination,dl].forEach((out,k)=>{const o=ac.createOscillator(),lp=ac.createBiquadFilter(),g=ac.createGain();
+    o.type='triangle';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=1200;
+    g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(k?0.3:0.45,t0+d+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.5);
+    o.connect(lp);lp.connect(g);g.connect(out);o.start(t0+d);o.stop(t0+d+0.55)}))}
+const RING_MS=120000;let RANG=[],BSEEN=null;
+async function loadBells(){let j;try{j=await (await fetch('/bells',{cache:'no-store'})).json()}catch(e){return}
+  if(!j||!Array.isArray(j.bells))return;
+  RANG=j.bells.map(o=>({sym:o.sym,kind:o.kind,why:o.why,at:o.at,t:o.ep*1000,px:o.px,vol:o.vol,key:o.key}));
+  const keys=new Set(RANG.map(r=>r.key));
+  if(BSEEN===null){BSEEN=keys;ringPaint();return}
+  let g=false,p=false,u=false;RANG.forEach(r=>{if(!BSEEN.has(r.key)){BSEEN.add(r.key);if(Date.now()-r.t<180000){if(r.kind==='push')p=true;else if(r.kind==='under')u=true;else g=true}}});
+  if(BELL_ON){if(g||u)bellSound();else if(p)pushSound()}
+  ringPaint()}
+function ringLast(s){for(const r of RANG)if(r.sym===s)return r;return null}
+function ringHtml(s){const r=ringLast(s);if(!r)return '';const live=Date.now()-r.t<RING_MS;
+  const col=bellCol(r.kind);
+  return '<span class="rbell'+(live?' ringing':'')+'" style="color:'+col+'">&#128276;</span>'
+    +'<span class="rbtag '+r.kind+(live?'':' old')+'">RANG '+r.at.slice(0,5)+(r.kind==='push'?' PUSH':(r.kind==='under'?' UNDER':''))+'</span>'}
+function bellCol(k){return k==='push'?'#ff6b6b':(k==='under'?'#1fd3ea':'#ffc83d')}
+function underSound(){const ac=_actx();if(!ac)return;if(ac.state==='suspended')ac.resume();
+  const t0=ac.currentTime+0.02;[[1319,0],[1047,0.11],[880,0.22]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();
+    o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(0.4,t0+d+0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.35);o.connect(g);g.connect(ac.destination);o.start(t0+d);o.stop(t0+d+0.4)})}
+const GOLD_HOLD_MS=60000;
+function topBell(){const n=RANG[0];if(!n||n.kind==='gold')return n;
+  const g=RANG.find(o=>o.kind==='gold');return (g&&Date.now()-g.t<GOLD_HOLD_MS)?g:n}
+function ringPaint(){
+  const b=$('ringbar');if(!b)return;const r=topBell();
+  if(!r){b.className='idle';b.style.display='flex';
+    b.innerHTML='<span class="rbell" style="font-size:20px;color:#8a93a3">&#128276;</span><div style="flex:1"><div class="rbt" style="color:#c9d1dd;font-size:13px">No bell yet since you opened this page</div>'
+      +'<div class="rbw" style="color:#8a93a3">When one rings, the stock that rang shows here, and its bell shakes on its card</div></div>'}else{const live=Date.now()-r.t<RING_MS;
+    b.className=r.kind+(live?' live':'');b.style.display='flex';
+    b.innerHTML='<span class="rbell'+(live?' ringing':'')+'" style="font-size:24px;color:'+bellCol(r.kind)+'">&#128276;</span>'
+      +'<div style="flex:1"><div class="rbt">'+r.sym+' rang &middot; '+r.at+'</div>'
+      +'<div class="rbw">'+(r.kind==='push'?'Push sound':(r.kind==='under'?'Blue bell':'Gold chime'))+' &middot; '+r.why
+      +(r.vol?' &middot; '+big(r.vol)+' this minute':'')+(r.px?' &middot; $'+(r.px<1?(+r.px).toFixed(4):(+r.px).toFixed(2)):'')+'</div></div>'
+      +'<span class="dim" style="font-size:11px">click = jump to it</span>'}
+  const al=$('ringalso'),also=(r&&r.kind==='gold')?RANG.filter(o=>o!==r&&o.kind!=='gold'&&o.t>r.t&&Date.now()-o.t<RING_MS).slice(0,4):[];
+  if(al){if(!also.length){al.style.display='none';al.innerHTML=''}else{al.style.display='flex';
+    al.innerHTML='<span class="lbl">Also ringing</span>'+also.map(o=>'<span class="achip '+o.kind+'" data-s="'+o.sym+'" onclick="ringJumpSym(this.dataset.s)"><span class="rbell ringing" style="font-size:14px">&#128276;</span>'+o.sym+' '+o.at+' '+(o.kind==='push'?'push':'under')+'</span>').join('')}}
+  const l=$('ringlist');if(l)l.innerHTML=RANG.length>1?'Earlier bells: '+RANG.filter(o=>o!==r&&also.indexOf(o)<0).slice(0,6).map(o=>'<span class="rbtag old '+o.kind+'">&#128276; '+o.sym+' '+o.at.slice(0,5)+(o.kind==='push'?' push':(o.kind==='under'?' under':' gold'))+'</span>').join(''):'';
+  document.querySelectorAll('.arow[data-s] .aline .sym, td.sym').forEach(el=>{
+    const s=el.closest('.arow')?el.closest('.arow').dataset.s:el.textContent.trim().split(/\s/)[0];
+    const isTd=el.tagName==='TD';
+    let sp=isTd?el.querySelector('.rbwrap'):el.parentNode.querySelector(':scope > .rbwrap');
+    const h=ringHtml(s);
+    if(!h){if(sp)sp.remove();return}
+    if(!sp){sp=document.createElement('span');sp.className='rbwrap';if(isTd)el.appendChild(sp);else el.insertAdjacentElement('afterend',sp)}
+    if(sp.innerHTML!==h)sp.innerHTML=h})}
+function ringJump(){const r=topBell();if(!r)return;ringJumpSym(r.sym)}
+function ringJumpSym(sym){
+  const el=document.querySelector('.arow[data-s="'+sym+'"]')||[...document.querySelectorAll('td.sym')].find(t=>t.textContent.trim().startsWith(sym));
+  if(!el)return;const row=el.closest('tr')||el;row.scrollIntoView({behavior:'smooth',block:'center'});
+  row.classList.add('rbflashrow');setTimeout(()=>row.classList.remove('rbflashrow'),2500)}
+function ptTag(top,taps,lo,why,small){if(small)return '<span class="ptop">PRESSING TOP</span>';
+  return '<span class="ptop">PRESSING TOP '+(+top).toPrecision(4)+' &middot; '+(taps||2)+' taps'+(lo?' &middot; box '+(+lo).toPrecision(4)+' &ndash; '+(+top).toPrecision(4):'')+(why&&why.indexOf('100k')>=0?' &middot; 100k':'')+'</span>'}
+function lnTag(name,line,px){if(!line)return '<span class="dim">'+name+' ?</span>';
+  return px<line?'<span class="lnU">UNDER '+name+' '+(+line).toPrecision(4)+'</span>':'<span class="lnA">ABOVE '+name+' '+(+line).toPrecision(4)+'</span>'}
+async function loadUnder(){
+  const box=$('under');let f;
+  try{f=await (await fetch('http://127.0.0.1:8792/state',{cache:'no-store'})).json()}
+  catch(e){box.innerHTML='<div class="empty">UNDER THE LINES service is not running (:8792)</div>';$('ulsub').textContent='';return}
+  const rows=f.show||[];
+  $('ulsub').textContent='watching '+(f.watching||0)+' heavy-volume names'+'';
+  if(!rows.length){box.innerHTML='<div class="empty">nothing doing 100k+ under the line right now</div>';return}
+  const rth=etMin()>=570;
+  box.innerHTML=rows.map(r=>{const b=r.box||{},fresh=r.kind==='FRESH',px=r.now||r.px;
+    const L=(rth||fresh)&&r.pmh?lnTag('PMHOD',r.pmh,px):lnTag('YHOD',r.yhod,px);
+    const lv=(rth||fresh)&&r.pmh?r.pmh:r.yhod;
+    const bt=b.state==='both'?'<span class="bxtag both">IN 1M + 5M BOX '+(+b.b1).toPrecision(4)+' &ndash; '+(+b.t1).toPrecision(4)+'</span>'
+      :b.state==='1m'?'<span class="bxtag">1M BOX '+(+b.b1).toPrecision(4)+' &ndash; '+(+b.t1).toPrecision(4)+'</span>'
+      :b.state==='5m'?'<span class="bxtag">5M BOX '+(+b.b5).toPrecision(4)+' &ndash; '+(+b.t5).toPrecision(4)+'</span>':'';
+    const btp=b.press&&!(b.out1||b.out5)?ptTag(b.t1,b.taps,b.b1,b.why):bt;
+    const ot=(b.out1||b.out5)?'<span class="bxtag" style="background:#3b0d12;color:#ff8a8a;border-color:#ff5c5c">BROKE OUT OF '+(b.out1&&b.out5?'1M + 5M':b.out1?'1M':'5M')+' BOX '+(+(b.out5&&!b.out1?b.t5:b.t1)).toPrecision(4)+'</span>':'';
+    return '<div class="ulrow'+(b.state==='both'?' calminbox':'')+'"'+(fresh?' style="border-left-color:#7CFC00;background:#11291a"':'')+'><div class="aline">'
+    +'<span class="ulat"'+(fresh?' style="color:#7CFC00"':'')+'>'+(r.last100?'100k at '+r.last100:(r.at||''))+'</span>'
+    +'<span class="sym">'+r.sym+'</span>'
+    +(fresh?'<span style="background:#7CFC00;color:#111;font-weight:800;font-size:11px;padding:1px 6px;border-radius:4px">FRESH 9:30+</span>':'')
+    +'<span>'+(+px).toPrecision(4)+'</span>'
+    +(r.vbest?'<span class="v1chip" style="border-color:#1fd3ea">now '+big(r.vbest)+'/min</span>':'')
+    +(r.hot2?'<span style="background:#3a2a05;color:#f5c542;font-weight:700;font-size:11px;padding:1px 6px;border-radius:4px">&rarr; HOT 2 '+r.hot2+'</span>':'')
+    +L+btp+ot
+    +'<span class="arght dim">'+(lv?(((lv/px)-1)*100).toFixed(1)+'% to '+((rth||fresh)&&r.pmh?'PMHOD':'YHOD')+' &middot; ':'')+'first '+(r.at||'').slice(0,5)+'</span></div></div>'}).join('');
+}
+</script>
+<script>
+const CALM_KEEP=['calmglow','pmhabove','k100row','inboxtr','ptr','goldtr','big100','first1gold','pmhgold','goldrow'];
+const symOf=c=>((c.textContent||'').trim().match(/^[A-Z][A-Z0-9.]*/)||[''])[0];
+function calmKey(n){if(n.nodeType!==1)return null;if(n.id)return n.id;if(n.dataset&&n.dataset.s)return 's:'+n.dataset.s;
+  if(n.tagName==='TR'){const c=n.querySelector('td.sym');if(c)return 'tr:'+symOf(c)}return null}
+function calmMorph(real,ghost){morphdom(real,ghost,{getNodeKey:calmKey,
+  onBeforeElUpdated:(f,t)=>{
+    if(f.tagName==='TD'&&f.classList.contains('sym')&&symOf(f)===symOf(t))return false;
+    CALM_KEEP.forEach(c=>{if(f.classList.contains(c)&&!t.classList.contains(c))t.classList.add(c)});
+    return !f.isEqualNode(t)}})}
+const CALM_G={};const _gid=document.getElementById.bind(document);
+document.getElementById=id=>CALM_G[id]||_gid(id);
+function calmWrap(name,ids){const orig=window[name];if(!orig)return;
+  window[name]=async function(...a){const sw=[];
+    ids.forEach(id=>{if(CALM_G[id])return;const r=_gid(id);if(!r)return;const g=r.cloneNode(true);CALM_G[id]=g;sw.push([id,r,g])});
+    try{return await orig.apply(this,a)}finally{sw.forEach(([id,r,g])=>{delete CALM_G[id];try{starPaint(g);boxPaint(g);sigPaint(g)}catch(e){}
+      if(name==='loadGold'&&g.style.display==='none'){g.className='gidle';g.innerHTML='&#11088; No gold right now'}
+      else if(name==='loadGold'){g.classList.remove('gidle')}
+      try{calmMorph(r,g)}catch(e){r.innerHTML=g.innerHTML;r.className=g.className}})}}}
+calmWrap('loadBrk',['t_brk']);
+calmWrap('loadAlerts',['alerts']);
+calmWrap('loadHot',['t_hot']);
+calmWrap('loadUnder',['under']);
+calmWrap('loadGold',['goldbar']);
+calmWrap('ringPaint',['ringbar','ringlist']);
+function starInfo(s){const bs=(RANG||[]).filter(r=>r.sym===s&&r.key&&r.key.indexOf('B|')===0).sort((a,b)=>a.t-b.t);
+  const on=GOLDSET&&GOLDSET[s];if(!on&&!bs.length)return null;
+  const first=bs.length?bs[0].at.slice(0,5):(on.since||'').slice(0,5);const last=on?(on.since||'').slice(0,5):bs[bs.length-1].at.slice(0,5);
+  return {on:!!on,first,last}}
+function starHtml(s,small){const i=starInfo(s);if(!i)return '';
+  return '<span class="gstar'+(i.on?' on':'')+'">'+(small?'':'&#11088; ')+'GOLD '+i.first+(i.last&&i.last!==i.first?(small?' &middot; ':' &middot; again ')+i.last:'')+'</span>'}
+function starPaint(root){root=root||document;
+  root.querySelectorAll('.arow[data-s] .aline .sym, td.sym').forEach(el=>{
+    const s=el.closest('.arow')?el.closest('.arow').dataset.s:symOf(el);const isTd=el.tagName==='TD';
+    let sp=isTd?el.querySelector('.gswrap'):el.parentNode.querySelector(':scope > .gswrap');const h=starHtml(s,false);
+    if(!h){if(sp)sp.remove();return}
+    if(!sp){sp=document.createElement('span');sp.className='gswrap';if(isTd)el.appendChild(sp);else el.insertAdjacentElement('afterend',sp)}
+    if(sp.innerHTML!==h)sp.innerHTML=h})}
+setInterval(()=>starPaint(),1500);
+let BOXES={};
+async function loadBoxes(){try{const f=await (await fetch('http://127.0.0.1:8799/state',{cache:'no-store'})).json();BOXES=f.boxes||{}}catch(e){}boxPaint()}
+const p4=x=>(+x).toPrecision(4);
+function boxHtml(s,small){const b=BOXES[s];if(!b)return '';
+  if(b.press&&!(small===false&&b.state==='both'))return ptTag(b.box1_hi,b.taps,b.box1_lo,b.why,small);
+  if(b.state==='both')return small?'<span class="bxtag both">1M+5M BOX</span>':'';
+  const lo=b.state==='1m'?b.box1_lo:b.box5_lo,hi=b.state==='1m'?b.box1_hi:b.box5_hi;
+  return '<span class="bxtag">'+(b.state==='1m'?'1M':'5M')+' BOX'+(small?'':' '+p4(lo)+' &ndash; '+p4(hi)+' &middot; since '+b.since)+'</span>'}
+function boxPaint(root){root=root||document;
+  root.querySelectorAll('.arow[data-s] .aline .sym, td.sym').forEach(el=>{
+    const card=el.closest('.arow'),ul=null,isTd=el.tagName==='TD';
+    const s=card?card.dataset.s:symOf(el);
+    if(ul)ul.classList.toggle('calminbox',!!(BOXES[s]&&BOXES[s].state==='both'));
+    const h=boxHtml(s,isTd)+(ul&&BOXES[s]&&BOXES[s].state==='both'?'<span class="bxtag both">IN 1M + 5M BOX</span>':'');
+    let sp=isTd?el.querySelector('.bxwrap'):el.parentNode.querySelector(':scope > .bxwrap');
+    if(!h){if(sp)sp.remove();return}
+    if(!sp){sp=document.createElement('span');sp.className='bxwrap';if(isTd)el.appendChild(sp);else el.parentNode.appendChild(sp)}
+    if(sp.innerHTML!==h)sp.innerHTML=h})}
+loadBoxes();setInterval(loadBoxes,3000);
+function sigPaint(root){root=root||document;
+  root.querySelectorAll('td.sym').forEach(td=>{let sl=td.querySelector(':scope > .sigline');
+    if(!sl){sl=document.createElement('span');sl.className='sigline';td.appendChild(td.ownerDocument.createTextNode(' '));td.appendChild(sl)}
+    ['.gswrap','.rbwrap','.bxwrap'].forEach(q=>{const e=td.querySelector(':scope > '+q);if(e)sl.appendChild(e)});
+    const rl=ringLast(symOf(td));let pu=sl.querySelector('.puW');const red=!!td.closest('tr.k100row');
+    const pwTxt=red?'CONSOLIDATION PUSH'+(rl&&rl.kind==='push'?' '+rl.at.slice(0,5):''):(rl&&rl.kind==='push'?'🔔 PUSH '+rl.at.slice(0,5):'');
+    if(pwTxt){if(!pu){pu=document.createElement('span');pu.className='puW';const bx=sl.querySelector('.bxwrap');sl.insertBefore(pu,bx||null)}if(pu.textContent!==pwTxt)pu.textContent=pwTxt;pu.classList.toggle('live',red)}
+    else if(pu)pu.remove();
+    const pt=td.querySelector('.pmT');let pw=sl.querySelector('.pmW');
+    if(pt){const w=pt.textContent.indexOf('HOD')>=0?'▲ ABOVE HOD':'▲ ABOVE PMH';if(!pw){pw=document.createElement('span');pw.className='pmW';sl.appendChild(pw)}if(pw.textContent!==w)pw.textContent=w}
+    else if(pw)pw.remove();
+    const empty=!sl.querySelector('.gswrap,.puW,.bxwrap,.pmW');sl.style.display=empty?'none':'';
+    if(!empty&&sl.firstChild&&sl.firstChild.nodeType===3)sl.firstChild.remove();
+    sl.title=sl.textContent.trim()})}
+setInterval(()=>sigPaint(),500);
+const CALM_T={};
+setInterval(()=>{const now=Date.now(),seen={};
+  document.querySelectorAll('.arow.first1gold,.arow.pmhgold,#goldbar:not(.gidle)').forEach(e=>{
+    const k=(e.id||e.dataset.s)+'|'+(e.id==='goldbar'?e.textContent.replace(/[\d.,]+[kM]?/g,'').slice(0,80):e.className.indexOf('pmhgold')>=0?'p':'f');
+    seen[k]=1;if(!CALM_T[k])CALM_T[k]=now;e.classList.toggle('calmglow',now-CALM_T[k]>10000)});
+  document.querySelectorAll('.calmglow').forEach(e=>{if(!e.matches('.arow.first1gold,.arow.pmhgold,#goldbar:not(.gidle)'))e.classList.remove('calmglow')});
+  Object.keys(CALM_T).forEach(k=>{if(!seen[k])delete CALM_T[k]})},1000);
+const CALM_H={};let CALM_RESET=Date.now();
+setInterval(()=>{if(Date.now()-CALM_RESET>600000){CALM_RESET=Date.now();for(const k in CALM_H)delete CALM_H[k]}
+  ['ringlist','goldbar','alerts','under','t_brk','t_hot','volnote','k100'].forEach(id=>{const e=document.getElementById(id);if(!e||e.dataset.calmghost)return;
+    e.style.minHeight='';const h=e.offsetHeight;CALM_H[id]=Math.max(CALM_H[id]||0,h);e.style.minHeight=CALM_H[id]+'px'})},1000);
+</script>
+<script>all();setInterval(all,3000);load100k();setInterval(load100k,3000);loadGold();setInterval(loadGold,3000);loadUnder();setInterval(loadUnder,5000);ringPaint();setInterval(ringPaint,1500);loadBells();setInterval(loadBells,3000);
+</script>
+<style>#bellbtn,#ringbar,#ringlist{display:none!important}body{overflow:hidden}.on2{outline:4px solid #fff!important;outline-offset:4px;border-radius:8px}</style><script>BELL_ON=false;async function show(k){DATA=SHOTS[k];await all();await all();document.getElementById("hdr").textContent="replay · 11/25/2026 "+(k?"13:43:09":"13:42:52")+" ET"}
+window.show=show;show(0);</script><script src="/hit.js" defer></script>
+</body></html>
