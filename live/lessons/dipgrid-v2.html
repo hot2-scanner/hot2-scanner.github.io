@@ -37,7 +37,7 @@ pre{background:#05080c;border:1px solid var(--line);border-radius:10px;padding:1
 <p class="sub" style="margin-top:18px"><b>Backup: paste the code.</b> In thinkorswim: <b>Studies &rarr; Edit studies &rarr; Create</b>. Delete what's in the box, paste, name it <b>HOT2_DipGrid_v2</b>, click <b>OK</b>.</p>
 <p><button class="btn g" id="cpc">Copy the code</button><span class="ok" id="okc"></span></p><pre id="code"></pre>
 <p class="sub" style="font-size:13px">For your own trading only. Please don't share the link or the code.</p></div>
-<p class="note" style="margin-top:26px"><b>For education and entertainment only.</b> Not financial advice, and not a signal to buy or sell. Stops get hit often, and you can lose money. Trade at your own risk. thinkorswim is a trademark of Charles Schwab. HOT 2 Scanner is not affiliated with or endorsed by Charles Schwab.</p></main><div id="riskbar">Trading is risky and you can lose money. Not financial advice. For information and education only.</div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<p class="note" style="margin-top:26px"><b>For education and entertainment only.</b> Not financial advice, and not a signal to buy or sell. Stops get hit often, and you can lose money. Trade at your own risk. thinkorswim is a trademark of Charles Schwab. HOT 2 Scanner is not affiliated with or endorsed by Charles Schwab.</p></main><div id="riskbar">Trading is risky and you can lose money. Not financial advice. For information and education only.</div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/live/lock.js?v=2"></script><script>
 async function hot2Member(){for(const st of [window.localStorage,window.sessionStorage]){try{const c=window.supabase.createClient("https://bbfjmqvklilpqkxwlzib.supabase.co","sb_publishable_b1GOHTUJgD6xgfVYT0nSeQ_0tySTlos",{auth:{persistSession:true,storage:st}});
  const {data}=await c.auth.getSession();if(data&&data.session)return c}catch(e){}}return null}
 async function hot2Video(sb,L){if(L&&L.path){const r=await sb.storage.from('lessons').createSignedUrl(L.path,10800);if(r&&r.data&&r.data.signedUrl)return r.data.signedUrl}return ''}
@@ -56,8 +56,9 @@ function fill(link,code,video){const V=document.getElementById('vid');V.src=vide
  document.getElementById('cpl').onclick=cp(link,'okl');document.getElementById('cpc').onclick=cp(code,'okc')}
 (async()=>{const sb=await hot2Member(),G=document.getElementById('getbox'),M=document.getElementById('vmsg');
  if(!sb){const t='This lesson is for members. <a href="/live/">Sign in on the live scanner</a> first, then come back. Not a member? <a href="/#pricing">Join here</a>.';G.innerHTML=t;M.innerHTML=t;return}
+ if(await hot2Lock(sb))return;
  const {data,error}=await sb.from('board').select('data').eq('id',5).maybeSingle(); const L=data&&data.data&&data.data.dipgrid_v2;
- if(error||!L){G.textContent='This is for active members. If you just joined, give it a few minutes. Questions: support@hot2scanner.com';return}
+ if(error||!L){G.textContent='This opens with the full membership. On HOT 7? It opens after your first monthly payment. If you just joined, give it a few minutes. Questions: support@hot2scanner.com';return}
  fill(L.link,L.code,await hot2Video(sb,L));hot2Mark(await hot2Who(sb));
  document.getElementById('vid').onerror=()=>{M.textContent='The video could not load. Refresh the page, or write to support@hot2scanner.com.'};})();</script><script src="/hit.js" defer></script>
 </body></html>

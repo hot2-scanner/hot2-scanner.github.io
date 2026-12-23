@@ -1,0 +1,10 @@
+// The one Locked screen for HOT 7 ($7) members (12-23). The real protection is in the database; this is only what they see.
+let hot2End=null;
+async function hot2Trial(sb){try{const {data}=await sb.from('members').select('active,plan').maybeSingle();if(!(data&&data.active&&data.plan==='trial'))return false;
+ try{const r=await sb.from('members').select('trial_end').maybeSingle();hot2End=r.data&&r.data.trial_end||null}catch(e){}return true}catch(e){return false}}
+function hot2LockHTML(){const d=hot2End&&new Date(hot2End)>new Date()?new Date(hot2End).toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'America/New_York'}):'';
+ return '<div class="h2l"><style>.h2l{border:1px solid #ff3df2;border-radius:14px;padding:22px;background:#141b26;color:#e8edf3;max-width:660px;line-height:1.55}.h2l h2{margin:0 0 6px;padding:0;border:0;font-size:24px;color:#fff}.h2l p{margin:8px 0;color:#c9d1d9}.h2l ul{margin:10px 0;padding:0;list-style:none}.h2l li{margin:6px 0}.h2l .up{background:#2a0f2c;border-radius:10px;padding:12px 14px;margin:14px 0;color:#fff}.h2l .up b{font-size:18px}.h2l .sm{font-size:14px;color:#9fb0c0}.h2l a{color:#7cc4f5}</style>'
+ +'<h2>🔒 Locked on HOT 7</h2><p>This opens with the full membership. Here’s what you unlock:</p><ul><li>🎬 The video lessons</li><li>📈 All 9 thinkorswim studies, with the new Dip Grid v2</li><li>🎯 HOT 2 Practice on real charts</li><li>⏱️ The HOT 2 Timer</li></ul>'
+ +'<div class="up">'+(d?'<b>🚀 Upgrades automatically on '+d+'</b><br>Everything opens once your first monthly payment goes through. Nothing to do.':'<b>Opens after your first monthly payment</b>')+'</div>'
+ +'<p class="sm">Yours right now: the <a href="/live/">live scanner</a>, <a href="/live/runners.html">Recent Runners</a> and your free study, <a href="/live/lessons/percent.html">Percent From Low</a>. Questions? support@hot2scanner.com</p></div>'}
+async function hot2Lock(sb){if(!await hot2Trial(sb))return false;const m=document.querySelector('main');m.innerHTML='<p style="margin:18px 0"><a href="/live/lessons.html">&larr; All lessons</a></p>'+hot2LockHTML();scrollTo(0,0);return true}

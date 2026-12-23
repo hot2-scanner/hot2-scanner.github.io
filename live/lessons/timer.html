@@ -53,7 +53,7 @@ pre{background:#05080c;border:1px solid var(--line);border-radius:10px;padding:1
 <li><b>Ctrl + Alt + M</b> turns the voice on or off from anywhere.</li>
 <li><b>See-through</b> lets you see your chart behind it.</li></ol>
 <div class="note"><b>Good to know.</b> The timer only reads the clock. It doesn't connect to your broker, your charts or the scanner, and it doesn't send anything about you. The only thing it does online is check internet time. Your settings are saved in %APPDATA%\HOT2 Timer. To remove it, right-click &rarr; Quit, delete the file, the %APPDATA%\HOT2 Timer folder, and the startup shortcut if you made one. For your own use only, please don't share the file.</div>
-<p class="note" style="margin-top:26px"><b>A time reminder only.</b> Not financial advice, and not a signal to buy or sell. Trading is risky and you can lose money.</p></main><div id="riskbar">Trading is risky and you can lose money. Not financial advice. For information and education only.</div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<p class="note" style="margin-top:26px"><b>A time reminder only.</b> Not financial advice, and not a signal to buy or sell. Trading is risky and you can lose money.</p></main><div id="riskbar">Trading is risky and you can lose money. Not financial advice. For information and education only.</div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="/live/lock.js?v=2"></script><script>
 async function hot2Member(){for(const st of [window.localStorage,window.sessionStorage]){try{const c=window.supabase.createClient("https://bbfjmqvklilpqkxwlzib.supabase.co","sb_publishable_b1GOHTUJgD6xgfVYT0nSeQ_0tySTlos",{auth:{persistSession:true,storage:st}});
  const {data}=await c.auth.getSession();if(data&&data.session)return c}catch(e){}}return null}
 async function hot2Video(sb,L){if(L&&L.path){const r=await sb.storage.from('lessons').createSignedUrl(L.path,10800);if(r&&r.data&&r.data.signedUrl)return r.data.signedUrl}return ''}
@@ -65,8 +65,9 @@ document.addEventListener('contextmenu',e=>{if(e.target.tagName==='VIDEO')e.prev
 (async()=>{const sb=await hot2Member(),G=document.getElementById('getbox');
  const M=document.getElementById('vmsg');
  if(!sb){M.innerHTML='This lesson is for members. <a href="/live/">Sign in on the live scanner</a> first, then come back.';G.innerHTML='The download is for members. <a href="/live/">Sign in on the live scanner</a> first, then come back. Not a member? <a href="/#pricing">Join here</a>.';return}
+ if(await hot2Lock(sb))return;
  const {data,error}=await sb.from('board').select('data').eq('id',5).maybeSingle(); const T=data&&data.data&&data.data.timer;
- if(error||!T){G.textContent='This is for active members. If you just joined, give it a few minutes. Questions: support@hot2scanner.com';return}
+ if(error||!T){G.textContent='This opens with the full membership. On HOT 7? It opens after your first monthly payment. If you just joined, give it a few minutes. Questions: support@hot2scanner.com';return}
  G.style.display='none';document.getElementById('getit').style.display='block';hot2Mark(await hot2Who(sb));
  if(T.video_path){const V=document.getElementById('vid');V.src=await hot2Video(sb,{path:T.video_path});V.onerror=()=>{M.textContent='The video could not load. Refresh the page, or write to support@hot2scanner.com.'}}
  document.getElementById('dl').onclick=async()=>{const o=document.getElementById('dlok');o.textContent='Getting your download...';

@@ -72,7 +72,7 @@ footer p{margin:0 0 10px}
 <div class="grid">
   <div class="card"><h3><span class="n">1</span>HOT2_PercentFromLow</h3><p>A label at the top: how far the stock is up from the day's low and down from its high. The color shows how stretched it is: gray, yellow, orange, red, magenta.</p><span class="pane">price chart</span></div>
   <div class="card"><h3><span class="n">2</span>HOT2_DayHighLow</h3><p><span class="sw" style="color:#9aa0a6"></span>gray = top of the day, <span class="sw" style="color:#ffe600"></span>yellow = 25% back, <span class="sw" style="color:#ff2b2b"></span>red = halfway back to the day's low. Straight across the whole chart.</p><span class="pane">price chart</span></div>
-  <div class="card"><h3><span class="n">3</span>HOT2_DipGrid</h3><p>A pullback grid off the last run of green candles: gray, light green, yellow, orange, red. Moves only when a green candle closes. <a href="lessons/dipgrid-v2.html" style="color:#ffd34d;font-weight:700">&#127891; Watch the v2 lesson</a></p><span class="pane">price chart</span></div>
+  <div class="card"><h3><span class="n">3</span>HOT2_DipGrid_v2 <span style="color:#ffd34d;font-size:13px">NEW</span></h3><p>A pullback grid off the last run of green candles: gray, light green, yellow, orange, red. While the greens keep going, the older grids of that run disappear, so your chart stays clean. <a href="lessons/dipgrid-v2.html" style="color:#ffd34d;font-weight:700">&#127891; Watch the v2 lesson</a></p><span class="pane">price chart</span></div>
   <div class="card"><h3><span class="n">4</span><span class="n">5</span>HOT2_ConsolidationBox</h3><p>(4) A white box where price tightens and goes nowhere: solid top and bottom, dashed middle. (5) <b style="color:#3fd07a">Green arrow</b> = a new coil starts. Same box the scanner's 1M / 5M BOX tags talk about.</p><span class="pane">price chart</span></div>
   <div class="card"><h3><span class="n">6</span>HOT2_YHOD_PMHOD</h3><p><span class="sw d" style="color:#6eafeb"></span>light blue = YHOD (yesterday's high), <span class="sw d" style="color:#ff00ff"></span>magenta = PMHOD (premarket high). The two lines HOT 2 alerts on.</p><span class="pane">price chart</span></div>
   <div class="card"><h3><span class="n">7</span>HOT2_VolumeNow</h3><p>"Curr | Last": this candle's volume against the one before, green when it's bigger. A bubble shows the % change.</p><span class="pane">volume pane</span></div>
@@ -96,8 +96,9 @@ footer p{margin:0 0 10px}
     <p class="sub"><b style="color:var(--txt)">Easiest: the share link</b></p>
     <ol class="steps">
       <li>Open <b>thinkorswim</b> on your computer.</li>
-      <li>Copy the <b>share link</b> from the box at the top of this page.</li>
+      <li>Copy <b>link 1</b> from the box at the top of this page.</li>
       <li>In thinkorswim go to <b>Setup &rarr; Open shared item</b>, paste the link, click <b>Preview</b>, then <b>Import</b>. You get a chart with all 9 studies already set up.</li>
+      <li>Do the same with <b>link 2</b> to get the new <b>Dip Grid v2</b>. Add it to your charts and remove the old HOT2_DipGrid.</li>
       <li>To use them on your other charts: <b>Studies &rarr; Edit studies</b>, find the HOT2 studies, <b>Add selected</b>.</li>
     </ol>
   </div>
@@ -124,21 +125,25 @@ footer p{margin:0 0 10px}
 document.querySelectorAll('.shot img').forEach(function(i){i.onclick=function(){var b=document.getElementById('lb');b.querySelector('img').src=i.src;b.style.display='flex';};});
 document.getElementById('lb').onclick=function(){this.style.display='none';};
 </script>
-<div id="riskbar" style="position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(11,15,21,.94);border-top:1px solid #223042;color:#8a97a8;font-size:12px;text-align:center;padding:4px 10px">Trading is risky and you can lose money. Not financial advice. For information and education only.</div><style>body{padding-bottom:30px}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<div id="riskbar" style="position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(11,15,21,.94);border-top:1px solid #223042;color:#8a97a8;font-size:12px;text-align:center;padding:4px 10px">Trading is risky and you can lose money. Not financial advice. For information and education only.</div><style>body{padding-bottom:30px}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="/live/lock.js?v=2"></script>
 <script>
 (async()=>{const P=document.getElementById('gbp'),L=document.getElementById('gbl');let sb=null;
   for(const st of [window.localStorage,window.sessionStorage]){
     try{const c=window.supabase.createClient("https://bbfjmqvklilpqkxwlzib.supabase.co","sb_publishable_b1GOHTUJgD6xgfVYT0nSeQ_0tySTlos",{auth:{persistSession:true,storage:st}});
       const {data}=await c.auth.getSession();if(data&&data.session){sb=c;break}}catch(e){}}
   if(!sb){P.innerHTML='Please <a href="./">sign in on the live scanner</a> first, then come back to this page.';return}
-  const {data,error}=await sb.from('board').select('data').eq('id',3).maybeSingle();
-  const link=data&&data.data&&data.data.toolkit_link;
-  if(error||!link){P.textContent='This link is for active members. If you just joined, give it a few minutes. Questions: support@hot2scanner.com';return}
-  P.innerHTML='All 9 studies on one chart. In thinkorswim: <b>Setup &rarr; Open shared item</b>, paste this link, <b>Preview</b>, <b>Import</b>. For your own use only, please don&rsquo;t share it.';
+  if(await hot2Trial(sb)){const g=document.getElementById('getbox');g.style.cssText='background:none;border:0;padding:0';g.innerHTML=hot2LockHTML();return}
+  const {data,error}=await sb.from('board').select('data').in('id',[3,5]).order('id').limit(2);
+  const all=Object.assign({},...(data||[]).map(r=>r.data)),link=all.toolkit_link,v2=all.dipgrid_v2&&all.dipgrid_v2.link;
+  if(error||!link){P.textContent='This opens with the full membership. On HOT 7? It opens after your first monthly payment. If you just joined, give it a few minutes. Questions: support@hot2scanner.com';return}
+  P.innerHTML='In thinkorswim: <b>Setup &rarr; Open shared item</b>, paste a link, <b>Preview</b>, <b>Import</b>. Do it for both links. For your own use only, please don&rsquo;t share them.';
+  const add=(title,link)=>{const h=document.createElement('p');h.innerHTML=title;h.style.margin='14px 0 6px';L.appendChild(h);
   const s=document.createElement('span');s.className='lk';s.textContent=link;
   const b=document.createElement('button');b.className='unl';b.style.border='0';b.style.cursor='pointer';b.textContent='Copy link';
   b.onclick=async()=>{try{await navigator.clipboard.writeText(link);b.textContent='Copied'}catch(e){b.textContent='Select and copy it'}};
-  L.appendChild(s);L.appendChild(b)})();
+  L.appendChild(s);L.appendChild(b)};
+  add('<b>1. All 9 studies on one chart</b>',link);
+  if(v2)add('<b>2. The new Dip Grid v2</b> <span style="color:#ffd34d">NEW</span><br>Add <b>HOT2_DipGrid_v2</b> to your charts, then remove the old <b>HOT2_DipGrid</b> so you don&rsquo;t see two grids.',v2)})();
 </script><script src="/hit.js" defer></script>
 </body>
 </html>
