@@ -26,6 +26,7 @@ h1{font-size:clamp(26px,4vw,38px);margin:26px 0 4px}h1 b{color:var(--hot)}
 .res{margin-top:8px;font-weight:800;font-size:14px;padding:5px 9px;border-radius:7px;display:inline-block}
 .note{background:var(--panel);border:1px solid var(--line);border-left:4px solid #ffd34d;border-radius:10px;padding:12px 14px;color:#c9d1d9;margin:0 0 18px}
 .up{background:#0f2e1c;color:#4ade80}.dn{background:#3b0d12;color:#ff8a8a}.fl{background:#1d2633;color:#c9d1d9}
+.dh{grid-column:1/-1;margin:18px 0 0;font-size:20px;border-bottom:1px solid var(--line);padding-bottom:6px;display:flex;align-items:baseline;gap:10px}.dh b{font-size:12px;background:var(--hot);color:#111;border-radius:6px;padding:2px 8px}.dh span{color:var(--dim);font-size:14px;font-weight:600;margin-left:auto}
 .empty{color:var(--dim);padding:30px 0}
 .cta{margin:28px 0 8px;background:linear-gradient(135deg,#2a0d27,#121923);border:1px solid #ff3df0;border-radius:14px;padding:20px;text-align:center}
 .cta h2{margin:0 0 6px;font-size:22px}.cta p{color:#c9d1d9;margin:0 0 14px}
@@ -53,7 +54,7 @@ body{padding-bottom:30px}
 <header><div class="nav"><a class="logo" href="../index.html">HOT 2 <b>SCANNER</b></a><div><a class="l" href="./">Live scanner</a><a class="l" href="../guide.html">Guide</a></div></div></header>
 <main class="wrap">
 <h1>Recent <b>Runners</b></h1>
-<p class="lead">Stocks that ran <b>+100% or more on the daily chart in the last 10 trading days</b>, and when the HOT 2 scanner <b>first alerted them on the way up</b>. Updated right after the 4:00 PM close for the next trading day (and refreshed at 4:00 AM ET).</p>
+<p class="lead">Stocks that ran <b>+100% or more on the daily chart in the last 10 trading days</b>, and when the HOT 2 scanner <b>first alerted them on the way up</b>. Newest runs first. Updated right after the 4:00 PM close for the next trading day (and refreshed at 4:00 AM ET).</p>
 <div class="meta" id="meta"></div>
 <div class="key"><span><i style="color:#9aa0a6"></i>top of the run</span><span><i style="color:#ffe600"></i>25% back</span><span><i style="color:#ff3b3b"></i>50% back (red line)</span><span><i style="color:#6eafeb;border-top-style:dashed"></i>previous day's high</span><span>last 30 daily candles</span></div>
 <div id="fasum"></div>
@@ -90,8 +91,8 @@ function faHtml(x){const a=x.first_alert;if(!a)return '';const d=String(a.day).s
 function render(doc,scored,lateNote){
   let rows=doc.rows||[];const H={};
   const all=rows.length;
-  if(!scored){rows=rows.filter(x=>x.first_alert&&x.first_alert.to_top_pct>=10).sort((a,b)=>b.first_alert.to_top_pct-a.first_alert.to_top_pct);const nAl=rows.length;rows=rows.slice(0,10);
-    G('fasum').innerHTML='<div class="note" style="border-left-color:#ff3df0"><b>HOT 2 alerted '+nAl+' of the '+all+' stocks that ran +100% in the last 10 trading days.</b> Here are the top 10, with when the scanner first alerted each one on the way up.</div>'}
+  if(!scored){rows=rows.filter(x=>x.days_ago<10).sort((a,b)=>a.run_end<b.run_end?1:a.run_end>b.run_end?-1:b.run_pct-a.run_pct);const nAl=rows.filter(x=>x.first_alert&&x.first_alert.to_top_pct>=10).length;
+    G('fasum').innerHTML='<div class="note" style="border-left-color:#ff3df0"><b>'+rows.length+' stocks ran +100% or more in the last 10 trading days. HOT 2 alerted '+nAl+' of them on the way up.</b> Newest first. The bottom line on each card shows where it closed last.</div>'}
   G('meta').innerHTML='<span class="chip">list for <b>'+esc(doc.day)+'</b></span><span class="chip">made <b>'+esc(doc.made||'')+'</b></span><span class="chip"><b>'+rows.length+'</b> names</span><span class="chip">price <b>$0.10 &ndash; $10</b></span>';
   if(false){const c=rows.filter(x=>H[x.sym]);G('sum').innerHTML='<div class="note" style="border-left-color:#ffb347"><b>Caught by the HOT 2 scanner today: '+c.length+' of '+rows.length+'</b>'
       +(c.length?' &mdash; '+c.map(x=>{const h=H[x.sym];return '<b>'+esc(x.sym)+'</b> '+(h.alert?esc(h.alert.at):(h.gold?'gold '+esc(h.gold[0]):'push '+esc((h.push||[''])[0])))}).join(', '):'. Updates through the day.')
@@ -100,13 +101,17 @@ function render(doc,scored,lateNote){
     G('sum').innerHTML='<div class="note" style="border-left-color:#3fd07a"><b>How this list did on '+esc(doc.day)+':</b> '+big+' of '+r.length
       +' traded <b>30%+</b> above their previous close at some point that day. The rest did not, and some dropped. Members got this list at 4:00 AM that morning.</div>'}
   if(!rows.length){G('grid').innerHTML='<div class="empty">No stock made the list this morning.</div>';return}
+  let lastDay='';
   G('grid').innerHTML=rows.map(x=>{const z=ZONE[x.zone]||['',''];let res='';
     if(scored&&x.result){const h=x.result.high_pct,c=x.result.close_pct;const cls=h>=30?'up':(c<0?'dn':'fl');
       res='<div class="res '+cls+'">that day: high '+(h>=0?'+':'')+h+'% &middot; close '+(c>=0?'+':'')+c+'%</div>'}
-    return '<div class="card'+(H[x.sym]?' caught':'')+'"><div class="hd"><a class="sym" style="color:inherit;text-decoration:none" href="/stocks/'+esc(x.sym.toLowerCase())+'.html">'+esc(x.sym)+'</a><span class="run">+'+x.run_pct+'% run</span><span class="ago">'
-      +(x.days_ago==0?'ended the day before':'ended '+x.days_ago+' day'+(x.days_ago==1?'':'s')+' before')+'</span></div>'+svg(x)
+    let head='',now='';
+    if(!scored){if(x.run_end!==lastDay){lastDay=x.run_end;const n=rows.filter(q=>q.run_end===x.run_end).length;head='<h2 class="dh">'+new Date(x.run_end+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(x.run_end===doc.upto?' <b>Newest</b>':'')+'<span>'+n+' stock'+(n==1?'':'s')+'</span></h2>'}
+      const o=Math.round((x.close/x.run_to-1)*100);now='<div class="res '+(o>=-25?'up':o>=-50?'fl':'dn')+'">Last close '+f(x.close)+': '+(o>=0?'at or above the top of its run':Math.abs(o)+'% under the top of its run')+'</div>'}
+    return head+'<div class="card'+(H[x.sym]?' caught':'')+'"><div class="hd"><a class="sym" style="color:inherit;text-decoration:none" href="/stocks/'+esc(x.sym.toLowerCase())+'.html">'+esc(x.sym)+'</a><span class="run">+'+x.run_pct+'% run</span><span class="ago">'
+      +(!scored?'':x.days_ago==0?'ended the day before':'ended '+x.days_ago+' day'+(x.days_ago==1?'':'s')+' before')+'</span></div>'+svg(x)
       +'<div class="facts"><span>run <b>'+f(x.run_from)+' &rarr; '+f(x.run_to)+'</b></span><span>close <b>'+f(x.close)+'</b></span><span>prev high <b style="color:#6eafeb">'+f(x.yhigh)+'</b></span></div>'
-      +faHtml(x)+hitHtml(H[x.sym])+res+'</div>'}).join('')}
+      +faHtml(x)+hitHtml(H[x.sym])+res+now+'</div>'}).join('')}
 function yesterday(doc){if(!doc||!doc.rows)return;const r=doc.rows.filter(x=>x.result).sort((a,b)=>b.result.high_pct-a.result.high_pct);
   const big=r.filter(x=>x.result.high_pct>=30).length;
   G('ysec').innerHTML='<h2 style="margin:34px 0 6px">How yesterday&rsquo;s list did ('+esc(doc.day)+')</h2><p class="lead">'+big+' of '+r.length+' traded 30%+ above their previous close at some point that day. Every name is shown, winners and losers.</p>'
