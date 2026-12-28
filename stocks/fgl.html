@@ -25,6 +25,8 @@ table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{border-bottom:1
 .h2m>button:hover,.h2m.open>button{border-color:#ff3df0}
 .h2m .pan{display:none;position:absolute;right:0;top:calc(100% + 8px);width:340px;max-width:calc(100vw - 24px);background:#121923;border:1px solid #2b3a50;border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.55);padding:6px;z-index:60}
 .h2m.open .pan{display:block}
+.h2m .pan{max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow-y:auto;overscroll-behavior:contain}
+.h2m .pan a{white-space:normal}
 .h2m .pan a{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:9px;text-decoration:none;color:#e7edf5}
 .h2m .pan a:hover{background:#1a2432}
 .h2m .pan .ic{font-size:20px;line-height:1.2;width:24px;text-align:center;flex:none}
